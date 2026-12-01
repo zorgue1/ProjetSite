@@ -26,13 +26,9 @@
 
     <p class="confirmation" id="confirmation" role="status" hidden></p>
 
-    <input id="recherche" type="search" placeholder="Rechercher un exercice…" autocomplete="off">
-    <div class="tuiles" id="tuiles"></div>
-    <section id="liste"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></section>
-
-    <!-- Ajout d'un exercice : le formulaire n'apparaît qu'après un clic -->
+    <!-- Ajout d’un exercice, en haut pour être vu tout de suite : le formulaire n’apparaît qu’après un clic -->
     <div class="ajout-zone">
-      <button class="btn secondaire" id="btn-nouvel-exo" type="button">+ Ajouter un exercice</button>
+      <button class="btn" id="btn-nouvel-exo" type="button">＋ Ajouter un exercice</button>
     </div>
 
     <section class="card" id="formulaire" hidden>
@@ -65,6 +61,11 @@
         <span id="message"></span>
       </div>
     </section>
+
+    <input id="recherche" type="search" placeholder="Rechercher un exercice…" autocomplete="off">
+    <div class="tuiles" id="tuiles"></div>
+    <section id="liste"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></section>
+
 
   </main>
 
@@ -419,7 +420,7 @@
       const formulaire = document.getElementById("formulaire");
       formulaire.hidden = false;
       this.hidden = true;
-      formulaire.scrollIntoView({ behavior: "smooth", block: "start" });
+      formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
       document.getElementById("nom").focus();
     });
 

@@ -138,6 +138,72 @@
   margin-top: 18px;
 }
 
+/* Aide : une liste de lignes alignées (icône, titre + détail, flèche) */
+.aide-corps {
+  padding: 6px 10px 8px;
+}
+
+.aide-lien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 8px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  color: var(--texte);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.aide-lien + .aide-lien {
+  border-top: 1px solid var(--bordure);
+}
+
+.aide-lien:hover,
+.aide-lien:active {
+  background: var(--carte-douce);
+}
+
+.aide-lien-icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  background: var(--carte-douce);
+  border-radius: 11px;
+}
+
+.aide-lien-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aide-lien-texte strong {
+  font-size: 15px;
+}
+
+.aide-lien-texte .mut {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.aide-lien-fleche {
+  flex: 0 0 auto;
+  font-size: 22px;
+  color: var(--gris);
+}
+
 /* Programme : explication et modèles prêts à l'emploi */
 .aide-programme {
   margin-top: 14px;
