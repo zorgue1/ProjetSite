@@ -1885,3 +1885,58 @@ body.avec-chrono .ajout-rapide {
   border-radius: 50%;
   box-shadow: none;
 }
+
+/* ---------- Pop-up « Active les notifications » ---------- */
+.invite-notif {
+  text-align: center;
+}
+
+.invite-notif-cloche {
+  display: inline-block;
+  font-size: 46px;
+  line-height: 1;
+  transform-origin: 50% 10%;
+  animation: cloche 1.2s ease-in-out 0.3s 2;
+}
+
+@keyframes cloche {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+}
+
+.invite-notif h2 {
+  margin: 8px 0 10px;
+}
+
+.invite-notif-liste {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  text-align: left;
+  list-style: none;
+  font-weight: 600;
+  background: var(--carte-douce);
+  border-radius: 14px;
+}
+
+.invite-notif > p {
+  margin: 0 0 14px;
+}
+
+.invite-notif-boutons {
+  display: grid;
+  gap: 8px;
+}
+
+.invite-notif-boutons .btn {
+  width: 100%;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-notif-cloche { animation: none; }
+}

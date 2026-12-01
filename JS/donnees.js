@@ -1110,6 +1110,128 @@ async function verifierNouveauxAbonnes() {
   ok.focus();
 }
 
+/* ---------- Notifications : activation et invitation ---------- */
+
+// Clé publique des notifications (la clé privée reste dans la fonction Supabase)
+const CLE_PUSH_SPORTAPP = "BONYXDOh1ubMB16Wv_LFtz0jDJ82ET722rEvx-Fkmna9r6DNTa1muuSTDrCa8T8THPKih1SA7vklF4yxpRJJSag";
+
+function octetsPush(base64url) {
+  const b64 = (base64url + "===".slice((base64url.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+}
+
+function notificationsPossibles() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+// Demande l'autorisation au téléphone, abonne cet appareil et l'enregistre dans la base.
+// Renvoie true si c'est activé, false si la personne a refusé.
+async function activerNotifications() {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return false;
+  const reg = await navigator.serviceWorker.ready;
+  const abo = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: octetsPush(CLE_PUSH_SPORTAPP)
+  });
+  const j = abo.toJSON();
+  const { error } = await client.rpc("enregistrer_push", { e: j.endpoint, cle: j.keys.p256dh, secret: j.keys.auth });
+  if (error) throw error;
+  return true;
+}
+
+// Pop-up « 🔔 Active les notifications », au bon moment :
+// - pas si c'est déjà activé sur cet appareil, ni si le téléphone les a bloquées ;
+// - après « Plus tard », pas avant 14 jours ;
+// - sur iPhone sans l'appli installée : on propose d'abord de l'installer.
+const CLE_INVITE_NOTIF = "sportapp:invite-notif";
+
+async function proposerNotifications() {
+  if (document.querySelector(".dialogue-fond, .visite, .installation-fond, .recap-fond:not([hidden])")) return;
+  try {
+    const derniere = Number(localStorage.getItem(CLE_INVITE_NOTIF) || 0);
+    if (Date.now() - derniere < 14 * 24 * 3600 * 1000) return;
+  } catch (e) { return; }
+
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const installee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const iphoneAInstaller = ios && !installee;
+
+  if (!iphoneAInstaller) {
+    if (!notificationsPossibles() || Notification.permission === "denied") return;
+    if (Notification.permission === "granted") {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (await reg.pushManager.getSubscription()) return;     // déjà activées ici
+      } catch (e) { return; }
+    }
+  }
+
+  function plusTard() {
+    try { localStorage.setItem(CLE_INVITE_NOTIF, String(Date.now())); } catch (e) {}
+  }
+
+  const fond = el("div", "dialogue-fond");
+  const boite = el("div", "dialogue invite-notif");
+  boite.setAttribute("role", "dialog");
+  boite.setAttribute("aria-modal", "true");
+  boite.setAttribute("aria-labelledby", "titre-invite-notif");
+  boite.appendChild(el("div", "invite-notif-cloche", "🔔"));
+  const titre = el("h2", "", "Ne rate rien de tes potes");
+  titre.id = "titre-invite-notif";
+  boite.appendChild(titre);
+  const liste = el("ul", "invite-notif-liste");
+  ["👋 Quand quelqu’un te suit", "🏆 Quand un ami bat un record", "💪 Quand on t’encourage"].forEach(function (t) {
+    liste.appendChild(el("li", "", t));
+  });
+  boite.appendChild(liste);
+  boite.appendChild(el("p", "mut petit", iphoneAInstaller
+    ? "Sur iPhone, les notifications marchent une fois SportApp installée sur ton écran d’accueil (30 secondes)."
+    : "Tu choisis lesquelles dans Paramètres, et tu peux tout couper quand tu veux."));
+
+  const boutons = el("div", "invite-notif-boutons");
+  const oui = el("button", "btn", iphoneAInstaller ? "📲 Installer l’appli" : "Activer les notifications");
+  oui.type = "button";
+  const non = el("button", "btn secondaire", "Plus tard");
+  non.type = "button";
+  boutons.appendChild(oui);
+  boutons.appendChild(non);
+  boite.appendChild(boutons);
+  fond.appendChild(boite);
+
+  function fermer() {
+    document.removeEventListener("keydown", clavier);
+    fond.remove();
+    document.body.classList.remove("sans-defilement");
+  }
+  function clavier(e) { if (e.key === "Escape") { plusTard(); fermer(); } }
+
+  non.addEventListener("click", function () { plusTard(); fermer(); });
+  oui.addEventListener("click", async function () {
+    plusTard();          // quoi qu'il arrive, on ne redemande pas tout de suite
+    if (iphoneAInstaller) {
+      fermer();
+      if (typeof ouvrirGuideInstallation === "function") ouvrirGuideInstallation();
+      else location.href = "Parametres.html";
+      return;
+    }
+    oui.disabled = true;
+    try {
+      const ok = await activerNotifications();
+      fermer();
+      if (ok) confirmer("🔔 Notifications activées");
+      else informer("Pas de souci. Tu pourras les activer plus tard dans Paramètres → Notifications.");
+    } catch (e) {
+      fermer();
+      informer("Activation impossible pour le moment. Réessaie depuis Paramètres → Notifications.");
+    }
+  });
+  document.addEventListener("keydown", clavier);
+  document.body.appendChild(fond);
+  document.body.classList.add("sans-defilement");
+  oui.focus();
+}
+
 async function nePlusSuivre(id) {
   const { data: { user } } = await client.auth.getUser();
   const { error } = await client.from("abonnements").delete().eq("suiveur", user.id).eq("suivi", id);

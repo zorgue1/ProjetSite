@@ -422,13 +422,6 @@
     /* ---------- Notifications ---------- */
 
     // Clé publique des notifications (la clé privée, elle, reste dans les secrets de Supabase)
-    const CLE_PUBLIQUE_PUSH = "BONYXDOh1ubMB16Wv_LFtz0jDJ82ET722rEvx-Fkmna9r6DNTa1muuSTDrCa8T8THPKih1SA7vklF4yxpRJJSag";
-
-    function enOctets(base64url) {
-      const b64 = (base64url + "===".slice((base64url.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
-      return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
-    }
-
     function etatNotif(texte) {
       document.getElementById("notif-etat").textContent = texte;
     }
@@ -497,19 +490,11 @@
       const bouton = this;
       bouton.disabled = true;
       try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
+        // Même activation que le pop-up d'invitation (donnees.js)
+        if (!(await activerNotifications())) {
           etatNotif("Tu n’as pas autorisé les notifications. Tu peux changer d’avis dans les réglages du navigateur.");
           return;
         }
-        const reg = await navigator.serviceWorker.ready;
-        const abo = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: enOctets(CLE_PUBLIQUE_PUSH)
-        });
-        const j = abo.toJSON();
-        const { error } = await client.rpc("enregistrer_push", { e: j.endpoint, cle: j.keys.p256dh, secret: j.keys.auth });
-        if (error) throw error;
         afficherReglagesNotif(true);
         confirmer("Notifications activées");
       } catch (e) {

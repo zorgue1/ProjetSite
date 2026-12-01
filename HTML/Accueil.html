@@ -536,7 +536,11 @@
         setTimeout(function () { lancerTutoriel(p.prenom); }, 400);
       }
       // Nouveaux abonnés : petit pop-up « Camille te suit » (pas pendant la visite guidée)
-      else setTimeout(verifierNouveauxAbonnes, 900);
+      else {
+        setTimeout(verifierNouveauxAbonnes, 900);
+        // Invitation aux notifications : dès qu'il y a au moins une séance (s'il n'y a pas déjà un pop-up)
+        if (seances.length) setTimeout(proposerNotifications, 2600);
+      }
     }
 
     document.getElementById("mois-prec").addEventListener("click", function () {
