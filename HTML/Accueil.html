@@ -162,6 +162,12 @@
     </div>
 
 
+    <!-- Profils à suivre (même rangée que sur la page Profil) -->
+    <div id="bloc-suggestions" hidden>
+      <h3 class="titre-suggestions">Suggestions pour toi</h3>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
@@ -530,6 +536,10 @@
       afficherProfil(p, seances, poids);
       await Promise.all([afficherCartePR(), afficherCarteNiveau(), afficherCarteFil()]);
       afficherInstallation();
+      afficherSuggestionsAmis(document.getElementById("bloc-suggestions"), document.getElementById("suggestions"), {
+        pseudo: p.pseudo,
+        apresSuivi: afficherCarteFil
+      });
       // Visite guidée de l’accueil : une fois pour tout le monde, ou demandée depuis Paramètres → Aide
       if (!tutorielDejaVu() || location.hash === "#tutoriel") {
         if (location.hash === "#tutoriel") history.replaceState(null, "", location.pathname);

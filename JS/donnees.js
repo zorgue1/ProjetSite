@@ -1016,6 +1016,112 @@ async function chargerProfilPublic(id) {
   return data;
 }
 
+// Profils à suivre : ceux qui me suivent, les amis de mes amis, les nouveaux inscrits
+// { id, pseudo, prenom, photo_url, raison, communs, me_suit, nouveau }
+async function chargerSuggestions(nb) {
+  const { data, error } = await client.rpc("suggestions_amis", { nb: nb || 12 });
+  if (error) throw error;
+  return data || [];
+}
+
+// Rangée « Suggestions pour toi » (accueil et profil) : bloc = conteneur caché tant qu'il n'y a rien,
+// zone = la rangée qui défile. options : { pseudo (pour l'invitation), apresSuivi (rappel après Suivre) }
+// Les profils écartés avec ✕ ne reviennent plus (gardé sur l'appareil).
+async function afficherSuggestionsAmis(bloc, zone, options) {
+  options = options || {};
+  let gens, user;
+  try {
+    user = (await client.auth.getUser()).data.user;
+    gens = await chargerSuggestions(15);
+  } catch (e) { return; }   // fonction SQL pas encore créée : on n'affiche rien
+  const cle = "sportapp:suggestions-masquees:" + user.id;
+  function masques() {
+    try { return JSON.parse(localStorage.getItem(cle)) || []; } catch (e) { return []; }
+  }
+  function nom(g) { return g.prenom || (g.pseudo ? "@" + g.pseudo : "Utilisateur"); }
+
+  const ecartes = masques();
+  gens = gens.filter(function (g) { return ecartes.indexOf(g.id) < 0; }).slice(0, 10);
+  zone.innerHTML = "";
+
+  gens.forEach(function (g) {
+    const carte = el("a", "suggestion");
+    carte.href = "Profil.html#u=" + g.id;
+
+    const fermer = el("button", "suggestion-fermer", "✕");
+    fermer.type = "button";
+    fermer.setAttribute("aria-label", "Ne plus suggérer " + nom(g));
+    fermer.addEventListener("click", function (e) {
+      e.preventDefault();
+      const liste = masques();
+      liste.push(g.id);
+      localStorage.setItem(cle, JSON.stringify(liste.slice(-200)));
+      carte.classList.add("partie");
+      setTimeout(function () { carte.remove(); }, 250);
+    });
+    carte.appendChild(fermer);
+    carte.appendChild(creerAvatar(g));
+    carte.appendChild(el("strong", "suggestion-nom", nom(g)));
+    if (g.prenom && g.pseudo) carte.appendChild(el("span", "mut petit suggestion-pseudo", "@" + g.pseudo));
+    carte.appendChild(el("span", "suggestion-raison" + (g.me_suit ? " te-suit" : ""), g.raison));
+
+    // Bouton Suivre / Abonné ✓
+    let jeSuis = false;
+    const b = el("button", "btn petit", "");
+    b.type = "button";
+    function maj() {
+      b.textContent = jeSuis ? "Abonné ✓" : (g.me_suit ? "Suivre en retour" : "Suivre");
+      b.classList.toggle("secondaire", jeSuis);
+    }
+    maj();
+    b.addEventListener("click", async function (e) {
+      e.preventDefault();
+      if (jeSuis && !(await demander("Ne plus suivre " + nom(g) + " ?", { ok: "Ne plus suivre", danger: true }))) return;
+      b.disabled = true;
+      try {
+        if (jeSuis) await nePlusSuivre(g.id);
+        else { await suivre(g.id); vibrer(25); }
+        jeSuis = !jeSuis;
+        maj();
+        if (options.apresSuivi) await options.apresSuivi();
+      } catch (err) {
+        informer(typeof erreurLisible === "function" ? erreurLisible(err) : "Action impossible pour le moment, réessaie.");
+      } finally {
+        b.disabled = false;
+      }
+    });
+    carte.appendChild(b);
+    zone.appendChild(carte);
+  });
+
+  // Dernière carte : inviter quelqu'un qui n'est pas encore sur l'appli
+  const inviter = el("button", "suggestion inviter");
+  inviter.type = "button";
+  inviter.appendChild(el("span", "suggestion-icone", "📨"));
+  inviter.appendChild(el("strong", "suggestion-nom", "Inviter un ami"));
+  inviter.appendChild(el("span", "suggestion-raison", "Envoie-lui le lien de SportApp"));
+  inviter.addEventListener("click", function () { inviterAmi(options.pseudo); });
+  zone.appendChild(inviter);
+
+  bloc.hidden = false;
+}
+
+// Partage le lien de l'appli (menu de partage du téléphone, sinon copie)
+async function inviterAmi(pseudo) {
+  const lien = location.origin + location.pathname.replace(/HTML\/[^/]*$/, "");
+  const texte = "Rejoins-moi sur SportApp pour suivre nos séances !" + (pseudo ? " Mon pseudo : @" + pseudo : "");
+  if (navigator.share) {
+    try { await navigator.share({ title: "SportApp", text: texte, url: lien }); } catch (e) {}
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texte + " " + lien);
+    informer("Lien copié : colle-le dans un message 📋");
+  } catch (e) {
+    informer(texte + " " + lien);
+  }
+}
+
 async function suivre(id) {
   const { error } = await client.from("abonnements").insert({ suivi: id });
   if (error) throw error;

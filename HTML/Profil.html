@@ -82,6 +82,12 @@
         <button class="btn" id="btn-recherche" type="button">Voir</button>
       </section>
 
+      <!-- Suggestions de profils à suivre -->
+      <div id="bloc-suggestions" hidden>
+        <h3 class="titre-section titre-suggestions">Suggestions pour toi</h3>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+
       <h3 class="titre-section">Activité <span class="mut">· toi et les gens que tu suis</span></h3>
       <section class="card fil" id="fil-apercu"><div class="squelette petit"></div><div class="squelette petit"></div></section>
 
@@ -924,6 +930,10 @@
       afficherBadges($("badges"), $("badges-compte"), stats, false);
       afficherHistorique(stats.historique);
       afficherFil($("fil-apercu"), 5);
+      afficherSuggestionsAmis($("bloc-suggestions"), $("suggestions"), {
+        pseudo: profil.pseudo,
+        apresSuivi: async function () { await chargerLiens(); afficherMoi(); }
+      });
       chargerLeDefiMois();
       await afficherClassement();
       // Nouveaux abonnés depuis la dernière fois

@@ -2013,3 +2013,112 @@ select,
 @media (prefers-reduced-motion: reduce) {
   .tourner-telephone span { animation: none; }
 }
+
+/* ---------- Suggestions de profils (défilement horizontal) ---------- */
+.suggestions {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 -18px;
+  padding: 2px 18px 10px;
+  scrollbar-width: none;
+}
+
+.suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.suggestion {
+  position: relative;
+  flex: 0 0 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 12px 12px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 18px;
+  scroll-snap-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.suggestion.partie {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.suggestion .avatar {
+  margin-bottom: 4px;
+}
+
+.suggestion-nom {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-pseudo {
+  margin-top: -3px;
+}
+
+.suggestion-raison {
+  flex: 1;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: var(--gris);
+}
+
+.suggestion-raison.te-suit {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.suggestion .btn {
+  width: 100%;
+  margin: 6px 0 0;
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.suggestion-fermer {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--gris);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.suggestion.inviter {
+  justify-content: center;
+  border-style: dashed;
+}
+
+.suggestion-icone {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+
+.titre-suggestions {
+  margin: 22px 0 10px;
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
