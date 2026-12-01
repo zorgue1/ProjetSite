@@ -995,3 +995,689 @@ a.fil-qui:hover {
 .panneau-info {
   margin: 0 4px 8px;
 }
+
+/* =====================================================================
+   Nouveau profil (déc. 2026) : tuiles, raccourcis, PR, panneaux, activité
+   ===================================================================== */
+
+/* En-tête plus compact : avatar à gauche, identité à droite */
+.hero-identite {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-identite .hero-titre {
+  margin-top: 6px;
+}
+
+.profil-hero .bulle {
+  width: 96px;
+  height: 96px;
+}
+
+.profil-hero .bulle .avatar.grand {
+  width: 74px;
+  height: 74px;
+  font-size: 36px;
+}
+
+.profil-hero > .compteurs {
+  margin: 4px 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--bordure);
+}
+
+.hero-actions {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+}
+
+.hero-actions .btn {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 14px;
+}
+
+/* ---------- Tuiles (grille façon « bento ») ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tuile-b {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 22px;
+  box-shadow: var(--ombre);
+  overflow: hidden;
+  animation: monter 0.4s ease both;
+}
+
+a.tuile-b,
+button.tuile-b {
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+a.tuile-b:hover,
+button.tuile-b:hover {
+  border-color: var(--accent);
+}
+
+a.tuile-b:active,
+button.tuile-b:active {
+  transform: scale(0.97);
+}
+
+.tuile-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.tuile-sous {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gris);
+}
+
+.tuile-serie {
+  grid-column: span 2;
+  background:
+    radial-gradient(240px 140px at 100% 0%, var(--accent-halo), transparent 70%),
+    var(--carte);
+}
+
+.tuile-valeur {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tuile-valeur small {
+  font-family: Manrope, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gris);
+}
+
+.tuile-crans {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0 2px;
+}
+
+.tuile-crans span {
+  flex: 1;
+  height: 6px;
+  background: var(--carte-douce);
+  border-radius: 6px;
+}
+
+.tuile-crans span.plein {
+  background: var(--degrade);
+}
+
+.tuile-semaine {
+  align-items: center;
+  text-align: center;
+}
+
+.tuile-anneau {
+  --pct: 0%;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 2px 0;
+  background:
+    radial-gradient(closest-side, var(--carte) 74%, transparent 75%),
+    conic-gradient(var(--accent) var(--pct), var(--carte-douce) 0);
+  border-radius: 50%;
+}
+
+.tuile-anneau strong {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.tuile-petite {
+  align-items: center;
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.tuile-chiffre {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tuile-rang .tuile-chiffre {
+  color: var(--accent);
+}
+
+/* ---------- Raccourcis (ouvrent un panneau) ---------- */
+.raccourcis {
+  display: flex;
+  gap: 8px;
+  margin: 14px -18px 0;
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.raccourcis::-webkit-scrollbar {
+  display: none;
+}
+
+.raccourci {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.raccourci:hover {
+  border-color: var(--accent);
+}
+
+.raccourci:active {
+  transform: scale(0.96);
+}
+
+.raccourci-compte {
+  font-weight: 700;
+  color: var(--gris);
+}
+
+/* ---------- Mes PR : cartes qui défilent ---------- */
+.mes-prs {
+  display: flex;
+  gap: 10px;
+  margin: 0 -18px;
+  padding: 2px 18px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.mes-prs::-webkit-scrollbar {
+  display: none;
+}
+
+.pr-carte {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  color: var(--texte);
+  text-decoration: none;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 20px;
+  box-shadow: var(--ombre);
+  scroll-snap-align: start;
+}
+
+.pr-vide {
+  flex-basis: 220px;
+  justify-content: center;
+  border-style: dashed;
+}
+
+.pr-carte-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pr-carte-exo {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--gris);
+}
+
+.pr-partager {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--accent);
+  background: var(--carte-douce);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pr-carte-valeur {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pr-carte-valeur small {
+  font-size: 18px;
+  color: var(--gris);
+}
+
+.pr-carte-sous {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gris);
+}
+
+.pr-carte-sous.gain {
+  color: var(--pull);
+}
+
+/* ---------- Fil : une séance ouvre son détail ---------- */
+.fil-corps.cliquable {
+  cursor: pointer;
+}
+
+.fil-voir {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* ---------- Panneau qui monte du bas ---------- */
+body.panneau-ouvert {
+  overflow: hidden;
+}
+
+.panneau-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(5, 8, 12, 0);
+  transition: background 0.22s;
+}
+
+.panneau-fond[hidden] {
+  display: none;
+}
+
+.panneau-fond.ouvert {
+  background: rgba(5, 8, 12, 0.55);
+}
+
+.panneau {
+  width: 100%;
+  max-width: 640px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+  transform: translateY(100%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panneau-fond.ouvert .panneau {
+  transform: none;
+}
+
+.panneau-poignee {
+  width: 42px;
+  height: 5px;
+  margin: 10px auto 0;
+  background: var(--bordure);
+  border-radius: 5px;
+}
+
+.panneau-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px 6px;
+}
+
+.panneau-tete h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.panneau-fermer {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 15px;
+  color: var(--gris);
+  background: var(--carte-douce);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.panneau-corps {
+  padding: 6px 18px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panneau-corps .regles ul {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+/* ---------- Profil d'un ami : onglets et activité ---------- */
+.segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 14px 0 12px;
+  padding: 4px;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+}
+
+.segment button {
+  margin: 0;
+  padding: 10px 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gris);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.segment button[aria-selected="true"] {
+  color: var(--texte-bouton);
+  background: var(--degrade);
+}
+
+.activites {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activites[hidden] {
+  display: none;
+}
+
+.activite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 20px;
+  box-shadow: var(--ombre);
+  animation: monter 0.35s ease both;
+}
+
+button.activite {
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+button.activite:hover {
+  border-color: var(--accent);
+}
+
+button.activite:active {
+  transform: scale(0.98);
+}
+
+.activite-icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  background: var(--carte-douce);
+  border-radius: 14px;
+}
+
+.activite.push .activite-icone { background: color-mix(in srgb, var(--push) 18%, transparent); }
+.activite.pull .activite-icone { background: color-mix(in srgb, var(--pull) 18%, transparent); }
+.activite.leg .activite-icone { background: color-mix(in srgb, var(--leg) 18%, transparent); }
+.activite.pr .activite-icone { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.activite-corps {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.activite-reactions {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gris);
+}
+
+.activite-reactions.actif {
+  color: var(--accent);
+}
+
+.activite-fleche {
+  font-size: 22px;
+  color: var(--gris);
+}
+
+/* ---------- Détail d'une séance ---------- */
+.detail-resume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.detail-puce {
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+}
+
+.detail-exo {
+  padding: 12px 14px;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 18px;
+}
+
+.detail-exo + .detail-exo {
+  margin-top: 8px;
+}
+
+.detail-exo.echauffement {
+  opacity: 0.8;
+}
+
+.detail-exo-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail-series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.detail-serie {
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--carte-douce);
+  border-radius: 10px;
+}
+
+.detail-notes {
+  margin: 12px 0 0;
+  font-style: italic;
+  color: var(--gris);
+}
+
+.detail-encourager {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.detail-recu {
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* ---------- Partager un PR ---------- */
+.partage-apercu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 22px;
+  color: #fff;
+  background:
+    radial-gradient(260px 160px at 100% 0%, rgba(247, 104, 38, 0.55), transparent 70%),
+    radial-gradient(220px 160px at 0% 100%, rgba(16, 150, 135, 0.35), transparent 70%),
+    #0b1018;
+  border-radius: 22px;
+}
+
+.partage-label {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f76826;
+}
+
+.partage-valeur {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.partage-valeur small {
+  font-size: 30px;
+  color: #f76826;
+}
+
+.partage-exo {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.partage-pseudo {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #aab4c2;
+}
+
+.partage-choix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.partage-bouton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 14px 8px;
+  font: inherit;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.partage-bouton:hover {
+  border-color: var(--accent);
+}
+
+.partage-icone {
+  font-size: 24px;
+}
+
+.partage-amis {
+  margin-top: 8px;
+}
+
+@media (max-width: 380px) {
+  .tuile-valeur { font-size: 38px; }
+  .tuile-chiffre { font-size: 26px; }
+  .profil-hero .bulle { width: 84px; height: 84px; }
+  .profil-hero .bulle .avatar.grand { width: 64px; height: 64px; font-size: 30px; }
+}
+
+.hero-actions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}

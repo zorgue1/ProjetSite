@@ -1387,6 +1387,20 @@ async function chargerFil(nb) {
   return data;
 }
 
+// Activité d'une personne (ses séances et PR visibles par moi), du plus récent au plus ancien
+async function chargerActivite(id, nb) {
+  const { data, error } = await client.rpc("activite_de", { u: id, nb: nb || 30 });
+  if (error) throw error;
+  return data || [];
+}
+
+// Détail d'une séance (exercices et séries) ; null si elle n'est pas visible
+async function chargerDetailSeance(id) {
+  const { data, error } = await client.rpc("detail_seance", { s_id: Number(id) });
+  if (error) throw error;
+  return data;
+}
+
 // Défi du mois : moi et les gens que je suis (séances et tonnage du mois). decalage 1 = le mois dernier
 async function chargerDefiMois(decalage) {
   const { data, error } = await client.rpc("defi_du_mois", { decalage: decalage || 0 });

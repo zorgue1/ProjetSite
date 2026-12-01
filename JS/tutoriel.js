@@ -69,13 +69,15 @@ const VISITES = {
   ],
   "Profil.html": [
     { cible: "#hero-moi", titre: "Ton profil",
-      texte: "Ton niveau et ton XP, tes abonnés et tes abonnements. Chaque séance et chaque record te font gagner de l’XP." },
+      texte: "Ton niveau et ton XP. Chaque séance et chaque record te font gagner de l’XP." },
+    { cible: "#bento", titre: "Tes chiffres",
+      texte: "Ta série, ta semaine, tes abonnés. Touche une tuile pour voir le détail." },
     { cible: ".recherche", titre: "Trouver tes amis",
       texte: "Tape le pseudo d’un pote et suis-le : ses séances et ses records arriveront dans ton fil d’activité." },
-    { cible: "#onglets-defis", titre: "Les défis",
-      texte: "Semaine : des objectifs qui donnent de l’XP en plus. Mois : un classement entre amis, le premier devient champion 👑." },
-    { cible: "#badges", titre: "Tes badges",
-      texte: "Ils se débloquent en progressant. Ceux que tu as gagnés sont en premier." }
+    { cible: ".raccourcis", titre: "Défis, badges et XP",
+      texte: "Chaque bouton ouvre un panneau : les défis de la semaine et du mois, tes badges, tes dernières XP." },
+    { cible: "#mes-prs", titre: "Tes records",
+      texte: "Touche ↗ pour partager un PR : en image, par message, ou dans le fil de tes amis. Touche une séance du fil pour voir son détail." }
   ],
   "Parametres.html": [
     { cible: "#r-profil", titre: "Tes infos",

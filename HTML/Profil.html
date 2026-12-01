@@ -73,6 +73,24 @@
         </label>
       </section>
 
+      <!-- Tuiles : série, semaine, abonnés, rang -->
+      <section class="bento" id="bento"></section>
+
+      <!-- Raccourcis : chaque bouton ouvre un panneau -->
+      <nav class="raccourcis" aria-label="Plus d’infos">
+        <button class="raccourci" type="button" data-panneau="defis"><span aria-hidden="true">🎯</span>Défis</button>
+        <button class="raccourci" type="button" data-panneau="classement" id="raccourci-classement" hidden><span aria-hidden="true">🏆</span>Classement</button>
+        <button class="raccourci" type="button" data-panneau="badges"><span aria-hidden="true">🏅</span>Badges <span class="raccourci-compte" id="badges-compte"></span></button>
+        <button class="raccourci" type="button" data-panneau="xp"><span aria-hidden="true">⚡</span>Dernières XP</button>
+        <button class="raccourci" type="button" data-panneau="regles"><span aria-hidden="true">❔</span>Gagner de l’XP</button>
+      </nav>
+
+      <h3 class="titre-section">Mes PR <span class="mut">· touche <span aria-hidden="true">↗</span> pour partager</span></h3>
+      <div class="mes-prs" id="mes-prs"></div>
+
+      <h3 class="titre-section">Activité <span class="mut">· toi et les gens que tu suis</span></h3>
+      <section class="card fil" id="fil-apercu"><div class="squelette petit"></div><div class="squelette petit"></div></section>
+
       <!-- Trouver quelqu'un -->
       <section class="card recherche">
         <div class="champ-arobase">
@@ -88,11 +106,12 @@
         <div class="suggestions" id="suggestions"></div>
       </div>
 
-      <h3 class="titre-section">Activité <span class="mut">· toi et les gens que tu suis</span></h3>
-      <section class="card fil" id="fil-apercu"><div class="squelette petit"></div><div class="squelette petit"></div></section>
+    </div>
 
+    <!-- Contenu des panneaux : rangé ici, déplacé dans le panneau quand on l'ouvre -->
+    <div id="reserve" hidden>
+      <div data-contenu="defis">
       <!-- Défis : la semaine (XP) et le mois (entre amis), dans une seule rubrique à onglets -->
-      <h3 class="titre-section">Défis</h3>
       <div class="onglets onglets-defis" id="onglets-defis" role="group" aria-label="Défis">
         <button type="button" class="onglet" data-panneau="semaine" aria-pressed="true">Cette semaine</button>
         <button type="button" class="onglet" data-panneau="mois" aria-pressed="false">Ce mois · amis</button>
@@ -112,27 +131,41 @@
         <p class="mut petit defi-mois-pied" id="defi-mois-pied"></p>
       </section>
       </div>
+      </div>
 
-      <h3 class="titre-section">Badges <span class="mut" id="badges-compte"></span></h3>
-      <section class="badges" id="badges"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></section>
+      <div data-contenu="badges">
+        <section class="badges" id="badges"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></section>
+      </div>
 
-      <div id="bloc-classement" hidden>
-        <h3 class="titre-section">Classement <span class="mut">· toi et les gens que tu suis</span></h3>
+      <div data-contenu="classement">
+        <p class="mut petit panneau-info">Toi et les gens que tu suis, selon l’XP gagnée depuis le début.</p>
         <section class="card classement" id="classement"></section>
       </div>
 
-      <h3 class="titre-section">Dernières XP</h3>
-      <section class="card historique" id="historique"></section>
+      <div data-contenu="xp">
+        <section class="card historique" id="historique"></section>
+      </div>
 
-      <details class="card regles">
-        <summary>Comment gagner de l’XP ?</summary>
+      <div data-contenu="regles" class="regles">
         <ul>
           <li><strong>+100 XP</strong> par séance (une par jour, avec au moins 3 séries ou 20 min de cardio). L’échauffement ne compte pas.</li>
           <li><strong>+50 XP</strong> par PR vérifié qui bat ton record précédent.</li>
           <li><strong>+100 à +150 XP</strong> par défi de la semaine réussi.</li>
         </ul>
         <p class="mut">Pour que ça reste juste : une séance notée plus de 2 jours après, ou datée dans le futur, ne compte pas. Un PR est <strong>✓ vérifié</strong> s’il reste cohérent avec tes séries des 60 derniers jours (pas plus de 15 % au-dessus de ton 1RM estimé). Tout est calculé par le serveur.</p>
-      </details>
+      </div>
+    </div>
+
+    <!-- Panneau qui monte du bas (défis, badges, détail d’une séance, partage d’un PR…) -->
+    <div class="panneau-fond" id="panneau-fond" hidden>
+      <div class="panneau" role="dialog" aria-modal="true" aria-labelledby="panneau-titre">
+        <div class="panneau-poignee" aria-hidden="true"></div>
+        <div class="panneau-tete">
+          <h2 id="panneau-titre"></h2>
+          <button class="panneau-fermer" id="panneau-fermer" type="button" aria-label="Fermer">✕</button>
+        </div>
+        <div class="panneau-corps" id="panneau-corps"></div>
+      </div>
     </div>
 
     <!-- ===================== Fil d'activité complet ===================== -->
@@ -157,16 +190,15 @@
       <a class="retour" href="Profil.html">‹ Mon profil</a>
       <section class="profil-hero" id="hero-user"></section>
 
-      <section id="zone-duel" hidden>
-        <h3 class="titre-section">Toi contre <span id="duel-nom"></span></h3>
-        <div class="card duel" id="duel"></div>
-      </section>
+      <div class="segment" id="segment-user" role="tablist" aria-label="Son profil">
+        <button type="button" role="tab" data-onglet="activite" aria-selected="true">Activité</button>
+        <button type="button" role="tab" data-onglet="prs" aria-selected="false">PR</button>
+        <button type="button" role="tab" data-onglet="badges" aria-selected="false">Badges <span id="user-badges-compte"></span></button>
+      </div>
 
-      <h3 class="titre-section">Ses PR</h3>
-      <div class="ami-prs" id="user-prs"></div>
-
-      <h3 class="titre-section">Ses badges <span class="mut" id="user-badges-compte"></span></h3>
-      <section class="badges" id="user-badges"></section>
+      <section class="activites" id="user-activite" data-onglet-zone="activite"></section>
+      <div class="ami-prs" id="user-prs" data-onglet-zone="prs" hidden></div>
+      <section class="badges" id="user-badges" data-onglet-zone="badges" hidden></section>
     </div>
   </main>
 
@@ -242,34 +274,33 @@
       plein.style.strokeDashoffset = CIRCONF;
       setTimeout(function () { plein.style.strokeDashoffset = CIRCONF * (1 - n.dans / n.total); }, 80);
 
-      // Compteurs façon réseau social
-      const compteurs = el("div", "compteurs");
-      [[s.abonnes, "Abonnés", estMoi ? "#abonnes" : null],
-       [s.abonnements, "Abonnements", estMoi ? "#abonnements" : null],
-       ["#" + s.rang, "Rang", null]].forEach(function (c) {
-        const bloc = el(c[2] ? "a" : "div", "compteur");
-        if (c[2]) bloc.href = c[2];
-        bloc.appendChild(el("strong", "", String(c[0])));
-        bloc.appendChild(el("span", "", c[1]));
-        compteurs.appendChild(bloc);
-      });
-      haut.appendChild(compteurs);
-      zone.appendChild(haut);
-
-      // Nom, pseudo, titre
-      const nom = el("div", "hero-nom", p.prenom || (p.pseudo ? "@" + p.pseudo : "Mon profil"));
-      zone.appendChild(nom);
+      // Nom, pseudo, titre à côté de l'avatar
+      const identite = el("div", "hero-identite");
+      identite.appendChild(el("div", "hero-nom", p.prenom || (p.pseudo ? "@" + p.pseudo : "Mon profil")));
       const ligne = el("div", "hero-pseudo");
       if (p.pseudo && p.prenom) ligne.appendChild(el("span", "", "@" + p.pseudo));
-      if (!estMoi && p.me_suit) ligne.appendChild(el("span", "tag", "Te suit"));
+      if (!estMoi && p.me_suit) ligne.appendChild(el("span", "tag", p.je_suis ? "Vous vous suivez" : "Te suit"));
       if (estMoi && !p.pseudo) ligne.appendChild(el("span", "a-choisir", "Choisis ton pseudo pour qu’on te trouve"));
-      if (ligne.childNodes.length) zone.appendChild(ligne);
-
+      if (ligne.childNodes.length) identite.appendChild(ligne);
       const titre = el("div", "hero-titre");
       titre.appendChild(el("strong", "", n.titre));
-      titre.appendChild(el("span", "mut", " · " + separer(s.xp) + " XP · " +
-        (s.total > 1 ? "#" + s.rang + " sur " + s.total : "")));
-      zone.appendChild(titre);
+      titre.appendChild(el("span", "mut", " · " + separer(s.xp) + " XP"));
+      identite.appendChild(titre);
+      haut.appendChild(identite);
+      zone.appendChild(haut);
+
+      // Profil de quelqu'un d'autre : ses abonnés et abonnements (les miens sont dans les tuiles)
+      if (!estMoi) {
+        const compteurs = el("div", "compteurs");
+        [[s.abonnes, "abonnés"], [s.abonnements, "abonnements"], [s.seances, "séances"]].forEach(function (c) {
+          if (c[0] === undefined || c[0] === null) return;
+          const bloc = el("div", "compteur");
+          bloc.appendChild(el("strong", "", separer(c[0])));
+          bloc.appendChild(el("span", "", c[1]));
+          compteurs.appendChild(bloc);
+        });
+        zone.appendChild(compteurs);
+      }
 
       const piste = el("div", "piste");
       const rempli = el("span", "rempli");
@@ -303,6 +334,377 @@
       $("partage-activite").checked = profil.partage_activite !== false;
       $("btn-suppr-photo").hidden = !profil.photo_url;
       if (!profil.pseudo) $("moi-formulaire").hidden = false;   // compte sans pseudo : on le demande
+      afficherBento();
+      afficherMesPRs();
+    }
+
+    /* ---------- Tuiles : série, semaine, abonnés, abonnements, rang ---------- */
+
+    function tuile(classe, action) {
+      const t = el(typeof action === "string" ? "a" : (action ? "button" : "div"), "tuile-b " + classe);
+      if (typeof action === "string") t.href = action;
+      else if (action) { t.type = "button"; t.addEventListener("click", action); }
+      return t;
+    }
+
+    function afficherBento() {
+      const zone = $("bento");
+      zone.innerHTML = "";
+      const sem = stats.semaine || { nb: 0 };
+
+      // Série en cours (grande tuile)
+      const serie = tuile("tuile-serie");
+      serie.appendChild(el("span", "tuile-label", "Série en cours"));
+      const v = el("div", "tuile-valeur");
+      v.appendChild(document.createTextNode(String(stats.serie_actuelle || 0)));
+      v.appendChild(el("small", "", (stats.serie_actuelle || 0) > 1 ? " semaines" : " semaine"));
+      serie.appendChild(v);
+      const crans = el("div", "tuile-crans");
+      const nbCrans = Math.min(8, Math.max(stats.meilleure_serie || 0, stats.serie_actuelle || 0, 4));
+      for (let i = 0; i < nbCrans; i++) crans.appendChild(el("span", i < (stats.serie_actuelle || 0) ? "plein" : ""));
+      serie.appendChild(crans);
+      serie.appendChild(el("span", "tuile-sous", stats.meilleure_serie
+        ? "Ton record : " + pluriel(stats.meilleure_serie, "semaine")
+        : "Une séance par semaine pour la garder"));
+      zone.appendChild(serie);
+
+      // Cette semaine : ouvre les défis
+      const semaine = tuile("tuile-semaine", function () { ouvrirPanneau("defis"); });
+      semaine.appendChild(el("span", "tuile-label", "Cette semaine"));
+      const anneau = el("div", "tuile-anneau");
+      anneau.style.setProperty("--pct", Math.min(100, sem.nb / 3 * 100) + "%");
+      anneau.appendChild(el("strong", "", String(sem.nb)));
+      semaine.appendChild(anneau);
+      semaine.appendChild(el("span", "tuile-sous", sem.nb >= 3 ? "Défi réussi ✓" : "Défi : " + sem.nb + " / 3 séances"));
+      zone.appendChild(semaine);
+
+      // Abonnés, abonnements, rang (ou séances si on ne suit personne)
+      [[stats.abonnes, "abonnés", "#abonnes"], [stats.abonnements, "suivis", "#abonnements"]].forEach(function (c) {
+        const t = tuile("tuile-petite", c[2]);
+        t.appendChild(el("strong", "tuile-chiffre", String(c[0] || 0)));
+        t.appendChild(el("span", "tuile-sous", c[1]));
+        zone.appendChild(t);
+      });
+      const rang = stats.total > 1
+        ? tuile("tuile-petite tuile-rang", function () { ouvrirPanneau("classement"); })
+        : tuile("tuile-petite", "Activite.html");
+      rang.appendChild(el("strong", "tuile-chiffre", stats.total > 1 ? "#" + stats.rang : String(stats.seances || 0)));
+      rang.appendChild(el("span", "tuile-sous", stats.total > 1 ? "classement" : "séances"));
+      zone.appendChild(rang);
+    }
+
+    /* ---------- Mes PR (cartes qui défilent, avec partage) ---------- */
+
+    function nomExercice(id) {
+      const ex = mesExercices.find(function (e) { return e.id === id; });
+      return ex ? ex.nom : "";
+    }
+
+    function afficherMesPRs() {
+      const zone = $("mes-prs");
+      zone.innerHTML = "";
+      const liste = mesPRs.filter(function (p) { return nomExercice(p.exercice_id); })
+        .sort(function (a, b) { return a.meilleur.date < b.meilleur.date ? 1 : -1; });
+      if (!liste.length) {
+        const vide = el("a", "pr-carte pr-vide");
+        vide.href = "Records.html";
+        vide.appendChild(el("strong", "", "Note ton premier PR"));
+        vide.appendChild(el("span", "mut petit", "Ton meilleur poids sur 1 répétition ›"));
+        zone.appendChild(vide);
+        return;
+      }
+      liste.forEach(function (p) {
+        const nom = nomExercice(p.exercice_id);
+        const carte = el("div", "pr-carte");
+        const tete = el("div", "pr-carte-tete");
+        tete.appendChild(el("span", "pr-carte-exo", nom));
+        const partager = el("button", "pr-partager", "↗");
+        partager.type = "button";
+        partager.setAttribute("aria-label", "Partager mon PR " + nom);
+        partager.addEventListener("click", function () { ouvrirPartagePR(nom, p.meilleur); });
+        tete.appendChild(partager);
+        carte.appendChild(tete);
+        const v = el("div", "pr-carte-valeur");
+        v.appendChild(document.createTextNode(nb(p.meilleur.charge)));
+        v.appendChild(el("small", "", " kg"));
+        carte.appendChild(v);
+        carte.appendChild(el("span", "pr-carte-sous" + (p.gain > 0 ? " gain" : ""),
+          p.gain > 0 ? "+" + nb(p.gain) + " kg · " + dateFr(p.meilleur.date) : dateFr(p.meilleur.date)));
+        zone.appendChild(carte);
+      });
+    }
+
+    /* ===================== Panneau qui monte du bas ===================== */
+    // contenu : nom d'un bloc rangé dans #reserve (défis, badges…) ou une fonction qui remplit le corps
+
+    const TITRES_PANNEAU = { defis: "Défis", classement: "Classement", badges: "Badges", xp: "Dernières XP", regles: "Comment gagner de l’XP" };
+    let blocPanneau = null;      // bloc de la réserve actuellement affiché
+    let avantPanneau = null;
+    let numeroPanneau = 0;       // évite qu'une fermeture en cours cache le panneau suivant
+
+    function ouvrirPanneau(contenu, titre) {
+      fermerPanneau(true);
+      numeroPanneau++;
+      const corps = $("panneau-corps");
+      corps.innerHTML = "";
+      if (typeof contenu === "string") {
+        blocPanneau = document.querySelector('#reserve [data-contenu="' + contenu + '"]');
+        corps.appendChild(blocPanneau);
+        titre = titre || TITRES_PANNEAU[contenu];
+      } else {
+        contenu(corps);
+      }
+      $("panneau-titre").textContent = titre || "";
+      avantPanneau = document.activeElement;
+      $("panneau-fond").hidden = false;
+      document.body.classList.add("panneau-ouvert");
+      requestAnimationFrame(function () { $("panneau-fond").classList.add("ouvert"); });
+      $("panneau-fermer").focus();
+    }
+
+    function fermerPanneau(tout_de_suite) {
+      const fond = $("panneau-fond");
+      if (fond.hidden) return;
+      fond.classList.remove("ouvert");
+      document.body.classList.remove("panneau-ouvert");
+      const bloc = blocPanneau;
+      blocPanneau = null;
+      const numero = numeroPanneau;
+      function finir() {
+        if (bloc) $("reserve").appendChild(bloc);
+        if (numero === numeroPanneau) fond.hidden = true;
+      }
+      if (tout_de_suite === true) finir(); else setTimeout(finir, 220);
+      if (avantPanneau && avantPanneau.focus && tout_de_suite !== true) avantPanneau.focus();
+    }
+
+    $("panneau-fermer").addEventListener("click", function () { fermerPanneau(); });
+    $("panneau-fond").addEventListener("click", function (e) { if (e.target === this) fermerPanneau(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermerPanneau(); });
+    document.querySelectorAll(".raccourci[data-panneau]").forEach(function (b) {
+      b.addEventListener("click", function () { ouvrirPanneau(b.dataset.panneau); });
+    });
+
+    /* ===================== Détail d'une séance (la mienne ou celle d'un ami) ===================== */
+
+    function texteSerie(s) {
+      if (s.duree_s || s.distance_km) {
+        const parts = [];
+        if (s.duree_s) parts.push(texteDuree(s.duree_s));
+        if (s.distance_km) parts.push(nbFr(s.distance_km) + " km");
+        return parts.join(" · ");
+      }
+      if (s.charge === null || s.charge === undefined || Number(s.charge) === 0) return s.repetitions + " rép.";
+      return s.repetitions + " × " + nb(s.charge) + " kg";
+    }
+
+    function ouvrirDetailSeance(id, apres) {
+      ouvrirPanneau(async function (corps) {
+        corps.appendChild(el("div", "squelette"));
+        let d;
+        try { d = await chargerDetailSeance(id); } catch (e) {
+          corps.innerHTML = "";
+          corps.appendChild(el("p", "mut", /detail_seance|42883|PGRST20/.test((e && e.message) + " " + (e && e.code))
+            ? "Le détail des séances n’est pas encore activé : exécute le script SQL « profil2 » dans Supabase."
+            : erreurLisible(e)));
+          return;
+        }
+        corps.innerHTML = "";
+        if (!d) { corps.appendChild(el("p", "mut", "Cette séance n’est pas visible.")); return; }
+        const estMoi = d.auteur === moi.id;
+        $("panneau-titre").textContent = "Séance " + d.type + (estMoi ? "" : " · " + (d.prenom || "@" + d.pseudo));
+
+        const series = d.series || [];
+        const travail = series.filter(function (s) { return !s.echauffement; });
+        const tonnage = travail.reduce(function (t, s) { return t + (Number(s.repetitions) || 0) * (Number(s.charge) || 0); }, 0);
+        const cardio = travail.reduce(function (t, s) { return t + (Number(s.duree_s) || 0); }, 0);
+        const resume = el("div", "detail-resume");
+        [[dateFr(d.date), "📅"], [pluriel(travail.length, "série"), "🔁"],
+         tonnage ? [(tonnage >= 10000 ? nbFr(Math.round(tonnage / 100) / 10) + " t" : separer(tonnage) + " kg") + " soulevés", "🏋️"] : null,
+         cardio ? [Math.round(cardio / 60) + " min de cardio", "🏃"] : null].forEach(function (x) {
+          if (!x) return;
+          resume.appendChild(el("span", "detail-puce", x[1] + " " + x[0]));
+        });
+        corps.appendChild(resume);
+
+        // Regroupe par exercice, dans l'ordre de la séance (échauffement à part)
+        const groupes = [];
+        series.forEach(function (s) {
+          const cle = (s.echauffement ? "E:" : "") + s.exercice;
+          let g = groupes.find(function (x) { return x.cle === cle; });
+          if (!g) { g = { cle: cle, nom: s.exercice, echauffement: s.echauffement, series: [] }; groupes.push(g); }
+          g.series.push(s);
+        });
+        if (!groupes.length) corps.appendChild(el("p", "mut", "Aucune série notée."));
+        groupes.forEach(function (g) {
+          const bloc = el("div", "detail-exo" + (g.echauffement ? " echauffement" : ""));
+          const tete = el("div", "detail-exo-tete");
+          tete.appendChild(el("strong", "", g.nom));
+          if (g.echauffement) tete.appendChild(el("span", "badge-echauffement", "Échauffement"));
+          bloc.appendChild(tete);
+          const puces = el("div", "detail-series");
+          g.series.forEach(function (s) { puces.appendChild(el("span", "detail-serie", texteSerie(s))); });
+          bloc.appendChild(puces);
+          corps.appendChild(bloc);
+        });
+        if (estMoi && d.notes) corps.appendChild(el("p", "detail-notes notes-seance", d.notes));
+
+        // Encourager (pas sur ses propres séances)
+        if (!estMoi) {
+          const b = el("button", "btn detail-encourager", "");
+          b.type = "button";
+          function maj() {
+            b.textContent = (d.j_ai_reagi ? "💪 Encouragé" : "💪 Encourager") + (d.reactions ? " · " + d.reactions : "");
+            b.classList.toggle("secondaire", d.j_ai_reagi);
+          }
+          maj();
+          b.addEventListener("click", async function () {
+            b.disabled = true;
+            try {
+              d.reactions = await reagir("seance", d.id);
+              d.j_ai_reagi = !d.j_ai_reagi;
+              maj();
+              if (d.j_ai_reagi) vibrer(25);
+              if (apres) apres(d);
+            } catch (e) { informer(erreurLisible(e)); } finally { b.disabled = false; }
+          });
+          corps.appendChild(b);
+        } else if (d.reactions) {
+          corps.appendChild(el("p", "mut detail-recu", "💪 " + pluriel(d.reactions, "encouragement") + " reçu" + (d.reactions > 1 ? "s" : "")));
+        }
+      }, "Séance");
+    }
+
+    /* ===================== Partager un PR ===================== */
+
+    function ouvrirPartagePR(nom, pr) {
+      const texte = "Nouveau record sur SportApp 💪 " + nom + " : " + nb(pr.charge) + " kg !";
+      const lien = location.origin + location.pathname.replace(/HTML\/[^/]*$/, "");
+      ouvrirPanneau(function (corps) {
+        const apercu = el("div", "partage-apercu");
+        apercu.appendChild(el("span", "partage-label", "Nouveau record"));
+        const v = el("div", "partage-valeur");
+        v.appendChild(document.createTextNode(nb(pr.charge)));
+        v.appendChild(el("small", "", " kg"));
+        apercu.appendChild(v);
+        apercu.appendChild(el("span", "partage-exo", nom + " · " + dateFr(pr.date)));
+        if (profil.pseudo) apercu.appendChild(el("span", "partage-pseudo", "@" + profil.pseudo + " · SportApp"));
+        corps.appendChild(apercu);
+
+        const choix = el("div", "partage-choix");
+        function bouton(icone, titre, sous, action) {
+          const b = el("button", "partage-bouton");
+          b.type = "button";
+          b.appendChild(el("span", "partage-icone", icone));
+          b.appendChild(el("strong", "", titre));
+          b.appendChild(el("span", "mut petit", sous));
+          b.addEventListener("click", action);
+          choix.appendChild(b);
+          return b;
+        }
+        bouton("🖼️", "Image", "Story, WhatsApp…", function () { partagerImagePR(nom, pr); });
+        bouton("💬", "Message", "Texte + lien", async function () {
+          if (navigator.share) {
+            try { await navigator.share({ title: "SportApp", text: texte, url: lien }); } catch (e) {}
+          } else {
+            try { await navigator.clipboard.writeText(texte + " " + lien); confirmer("Message copié 📋"); } catch (e) { informer(texte + " " + lien); }
+          }
+        });
+        corps.appendChild(choix);
+
+        // Montrer mes PR dans le fil de mes amis (le même réglage que « Partager mes PR »)
+        const inter = el("label", "interrupteur partage-amis");
+        const caseAmis = document.createElement("input");
+        caseAmis.type = "checkbox";
+        caseAmis.checked = !!profil.partage_prs;
+        inter.appendChild(caseAmis);
+        inter.appendChild(el("span", "interrupteur-piste"));
+        const txt = el("span", "interrupteur-texte");
+        txt.appendChild(el("strong", "", "Montrer mes PR à mes amis"));
+        txt.appendChild(el("span", "mut petit", "Ils apparaissent dans le fil et sur ton profil, pour les amis que tu suis et qui te suivent."));
+        inter.appendChild(txt);
+        caseAmis.addEventListener("change", async function () {
+          const coche = caseAmis.checked;
+          try {
+            await sauverProfilSocial(profil.pseudo, coche);
+            profil.partage_prs = coche;
+            $("partage").checked = coche;
+            confirmer(coche ? "Tes amis voient tes PR 🎉" : "Tes PR sont privés");
+          } catch (e) { caseAmis.checked = !coche; informer(erreurLisible(e)); }
+        });
+        corps.appendChild(inter);
+      }, "Partager mon PR");
+    }
+
+    // Image 1080 × 1350 du record, partagée (téléphone) ou téléchargée (ordinateur)
+    async function partagerImagePR(nom, pr) {
+      try { await document.fonts.ready; } catch (e) {}
+      const c = document.createElement("canvas");
+      c.width = 1080; c.height = 1350;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0b1018"; g.fillRect(0, 0, 1080, 1350);
+      let halo = g.createRadialGradient(900, 120, 0, 900, 120, 760);
+      halo.addColorStop(0, "rgba(247,104,38,0.55)"); halo.addColorStop(1, "rgba(247,104,38,0)");
+      g.fillStyle = halo; g.fillRect(0, 0, 1080, 1350);
+      halo = g.createRadialGradient(80, 1300, 0, 80, 1300, 620);
+      halo.addColorStop(0, "rgba(16,150,135,0.4)"); halo.addColorStop(1, "rgba(16,150,135,0)");
+      g.fillStyle = halo; g.fillRect(0, 0, 1080, 1350);
+
+      const titre = '900 {t}px "Big Shoulders Display", Impact, sans-serif';
+      g.fillStyle = "#f76826";
+      [[4, 24, 6, 16], [11, 18, 7, 28], [18, 29, 28, 6], [46, 18, 7, 28], [54, 24, 6, 16]].forEach(function (r) {
+        g.fillRect(90 + r[0] * 1.3, 96 + r[1] * 1.3, r[2] * 1.3, r[3] * 1.3);
+      });
+      g.fillStyle = "#ffffff";
+      g.font = titre.replace("{t}", 54);
+      g.fillText("SPORTAPP", 190, 160);
+
+      g.fillStyle = "#f76826";
+      g.font = titre.replace("{t}", 72);
+      g.fillText("NOUVEAU RECORD", 90, 470);
+      g.fillStyle = "#ffffff";
+      g.font = titre.replace("{t}", 300);
+      const valeur = nb(pr.charge);
+      g.fillText(valeur, 82, 760);
+      const largeur = g.measureText(valeur).width;
+      g.font = titre.replace("{t}", 110);
+      g.fillStyle = "#f76826";
+      g.fillText("KG", 100 + largeur, 760);
+
+      g.fillStyle = "#ffffff";
+      g.font = '700 58px Manrope, "Segoe UI", sans-serif';
+      let exo = nom;
+      while (g.measureText(exo).width > 900 && exo.length > 4) exo = exo.slice(0, -2);
+      g.fillText(exo === nom ? nom : exo + "…", 90, 870);
+      g.fillStyle = "#aab4c2";
+      g.font = '500 40px Manrope, "Segoe UI", sans-serif';
+      g.fillText(dateFr(pr.date) + (profil.pseudo ? " · @" + profil.pseudo : ""), 90, 940);
+
+      g.fillStyle = "rgba(255,255,255,0.08)";
+      g.fillRect(90, 1150, 900, 2);
+      g.fillStyle = "#ffffff";
+      g.font = '700 38px Manrope, "Segoe UI", sans-serif';
+      g.fillText("Rejoins-moi sur SportApp 💪", 90, 1230);
+      g.fillStyle = "#aab4c2";
+      g.font = '500 32px Manrope, "Segoe UI", sans-serif';
+      g.fillText(location.host + location.pathname.replace(/HTML\/[^/]*$/, ""), 90, 1280);
+
+      c.toBlob(async function (blob) {
+        if (!blob) return informer("Image impossible à créer sur ce navigateur.");
+        const fichier = new File([blob], "record-" + normaliser(nom).replace(/\s+/g, "-") + ".png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+          try { await navigator.share({ files: [fichier], title: "Nouveau record", text: "Nouveau record : " + nom + " " + valeur + " kg 💪" }); } catch (e) {}
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fichier.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        confirmer("Image enregistrée 🖼️");
+      }, "image/png");
     }
 
     /* ---------- Photo de profil ---------- */
@@ -534,6 +936,25 @@
       corps.appendChild(el("div", "mut petit", a.detail + " · " + depuis(a.quand)));
       ligne.appendChild(corps);
 
+      // Une séance : toucher la ligne ouvre son détail
+      if (a.type === "seance") {
+        corps.classList.add("cliquable");
+        corps.setAttribute("role", "button");
+        corps.tabIndex = 0;
+        corps.setAttribute("aria-label", "Voir le détail de la séance " + a.titre + (a.moi ? "" : " de " + nomDe(a)));
+        const ouvrir = function (e) {
+          if (e.target.closest("a")) return;
+          ouvrirDetailSeance(a.id, function (d) {
+            a.reactions = d.reactions; a.j_ai_reagi = d.j_ai_reagi;
+            bouton.textContent = "💪 " + (a.reactions || "");
+            bouton.classList.toggle("actif", a.j_ai_reagi);
+          });
+        };
+        corps.addEventListener("click", ouvrir);
+        corps.addEventListener("keydown", function (e) { if (e.key === "Enter") ouvrir(e); });
+        corps.appendChild(el("span", "fil-voir", "Voir le détail ›"));
+      }
+
       // 💪 : un appui pour encourager (pas sur ses propres séances)
       const bouton = el("button", "fil-reaction" + (a.j_ai_reagi ? " actif" : ""), "💪 " + (a.reactions || ""));
       bouton.type = "button";
@@ -679,7 +1100,7 @@
       let gens = [];
       try { gens = await chargerClassement(); } catch (e) { return; }
       if (gens.length < 2) return;
-      $("bloc-classement").hidden = false;
+      $("raccourci-classement").hidden = false;
       const zone = $("classement");
       zone.innerHTML = "";
       gens.forEach(function (g, i) {
@@ -793,9 +1214,10 @@
     async function afficherUser(id) {
       const hero = $("hero-user");
       hero.innerHTML = '<p class="mut">Chargement…</p>';
-      $("zone-duel").hidden = true;
       $("user-prs").innerHTML = "";
       $("user-badges").innerHTML = "";
+      $("user-activite").innerHTML = '<div class="squelette petit"></div><div class="squelette petit"></div>';
+      montrerOngletUser("activite");
       let p;
       try {
         p = await chargerProfilPublic(id);
@@ -812,7 +1234,7 @@
 
       construireHero(hero, p, p, false, [boutonSuivre(p, function () { return afficherUser(id); })]);
       afficherBadges($("user-badges"), $("user-badges-compte"), p, true);
-      $("duel-nom").textContent = nomDe(p);
+      afficherActiviteDe(p);
 
       // PR : visibles si vous vous suivez mutuellement et qu'il partage
       const zone = $("user-prs");
@@ -826,9 +1248,8 @@
         return;
       }
       if (!p.prs.length) zone.appendChild(el("div", "vide", nomDe(p) + " n’a pas encore noté de PR."));
-      p.prs.forEach(function (pr, i) {
+      p.prs.forEach(function (pr) {
         const c = el("div", "card pr-ami");
-        if (i < 3) c.appendChild(el("span", "medaille m" + (i + 1), String(i + 1)));
         c.appendChild(el("div", "pr-ami-exo", pr.exercice));
         c.appendChild(el("div", "mut petit", pr.muscle || ""));
         const v = el("div", "pr-ami-valeur");
@@ -838,46 +1259,90 @@
         c.appendChild(el("div", "mut petit", dateFr(pr.date)));
         zone.appendChild(c);
       });
-      afficherDuel(p.prs, nomDe(p));
     }
 
-    // Comparaison sur les exercices que nous avons tous les deux (même nom)
-    function afficherDuel(prsAutre, nomAutre) {
-      const miens = {};
-      mesPRs.forEach(function (p) {
-        const ex = mesExercices.find(function (e) { return e.id === p.exercice_id; });
-        if (ex) miens[normaliser(ex.nom)] = Number(p.meilleur.charge);
+    /* ---------- Onglets Activité / PR / Badges du profil d'un ami ---------- */
+
+    function montrerOngletUser(nom) {
+      document.querySelectorAll("#segment-user [data-onglet]").forEach(function (b) {
+        b.setAttribute("aria-selected", String(b.dataset.onglet === nom));
       });
-      const communs = prsAutre.filter(function (p) { return miens[normaliser(p.exercice)] !== undefined; });
-      const zone = $("duel");
-      zone.innerHTML = "";
-      $("zone-duel").hidden = !communs.length;
-      let gagnes = 0;
-      communs.forEach(function (p) {
-        const a = miens[normaliser(p.exercice)];
-        const b = Number(p.charge);
-        const max = Math.max(a, b);
-        if (a > b) gagnes++;
-        const ligne = el("div", "duel-ligne");
-        ligne.appendChild(el("div", "duel-exo", p.exercice));
-        const barres = el("div", "duel-barres");
-        [["moi", "Toi", a], ["lui", nomAutre, b]].forEach(function (x) {
-          const rang = el("div", "duel-rang " + x[0] + (x[2] === max ? " gagne" : ""));
-          rang.appendChild(el("span", "duel-qui", x[1]));
-          const piste = el("span", "duel-piste");
-          const rempli = el("span", "duel-rempli");
-          piste.appendChild(rempli);
-          rang.appendChild(piste);
-          rang.appendChild(el("span", "duel-kg", nb(x[2]) + " kg"));
-          barres.appendChild(rang);
-          setTimeout(function () { rempli.style.width = (x[2] / max * 100) + "%"; }, 80);
-        });
-        ligne.appendChild(barres);
-        zone.appendChild(ligne);
+      document.querySelectorAll("#vue-user [data-onglet-zone]").forEach(function (z) {
+        z.hidden = z.dataset.ongletZone !== nom;
       });
-      if (communs.length) {
-        zone.appendChild(el("p", "duel-score", "Tu mènes sur " + pluriel(gagnes, "exercice") + " sur " + communs.length + "."));
+    }
+    document.querySelectorAll("#segment-user [data-onglet]").forEach(function (b) {
+      b.addEventListener("click", function () { montrerOngletUser(b.dataset.onglet); });
+    });
+
+    /* ---------- Activité d'un ami : ses séances et PR, chaque séance ouvre son détail ---------- */
+
+    const ICONES_ACTIVITE = { Push: "🏋️", Pull: "🧗", Leg: "🦵", Cardio: "🏃", Autre: "💪" };
+
+    async function afficherActiviteDe(p) {
+      const zone = $("user-activite");
+      let liste;
+      try {
+        liste = await chargerActivite(p.id, 40);
+      } catch (e) {
+        zone.innerHTML = "";
+        zone.appendChild(el("p", "mut", /activite_de|42883|PGRST20/.test((e && e.message) + " " + (e && e.code))
+          ? "L’activité n’est pas encore activée : exécute le script SQL « profil2 » dans Supabase."
+          : "Activité indisponible pour le moment."));
+        return;
       }
+      zone.innerHTML = "";
+      if (!liste.length) {
+        const vide = el("div", "vide");
+        vide.appendChild(el("strong", "", p.je_suis ? "Rien de visible pour l’instant" : "Suis " + nomDe(p) + " pour voir son activité"));
+        vide.appendChild(el("span", "", p.je_suis
+          ? nomDe(p) + " n’a pas de séance récente, ou ne les partage pas."
+          : "Ses séances apparaîtront ici, et tu pourras l’encourager 💪"));
+        zone.appendChild(vide);
+        return;
+      }
+      liste.forEach(function (a) {
+        const pr = a.type === "pr";
+        const carte = el(pr ? "div" : "button", "activite" + (pr ? " pr" : " " + classeSeance(a.titre)));
+        if (!pr) carte.type = "button";
+        carte.appendChild(el("span", "activite-icone", pr ? "🏆" : (ICONES_ACTIVITE[a.titre] || "💪")));
+        const corps = el("span", "activite-corps");
+        corps.appendChild(el("strong", "", pr ? "Nouveau PR · " + a.titre : "Séance " + a.titre));
+        corps.appendChild(el("span", "mut petit", (pr ? a.detail : (a.detail || "Séance notée")) + " · " + depuis(a.quand)));
+        carte.appendChild(corps);
+        const reactions = el("span", "activite-reactions" + (a.j_ai_reagi ? " actif" : ""), a.reactions ? "💪 " + a.reactions : "");
+        carte.appendChild(reactions);
+        if (!pr) {
+          carte.appendChild(el("span", "activite-fleche", "›"));
+          carte.setAttribute("aria-label", "Voir le détail de la séance " + a.titre);
+          carte.addEventListener("click", function () {
+            ouvrirDetailSeance(a.id, function (d) {
+              a.reactions = d.reactions; a.j_ai_reagi = d.j_ai_reagi;
+              reactions.textContent = a.reactions ? "💪 " + a.reactions : "";
+              reactions.classList.toggle("actif", a.j_ai_reagi);
+            });
+          });
+        } else {
+          // Un PR : on encourage directement
+          const b = el("button", "fil-reaction" + (a.j_ai_reagi ? " actif" : ""), "💪");
+          b.type = "button";
+          b.setAttribute("aria-label", "Encourager " + nomDe(p));
+          reactions.remove();
+          b.textContent = "💪 " + (a.reactions || "");
+          b.addEventListener("click", async function () {
+            b.disabled = true;
+            try {
+              a.reactions = await reagir("pr", a.id);
+              a.j_ai_reagi = !a.j_ai_reagi;
+              b.textContent = "💪 " + (a.reactions || "");
+              b.classList.toggle("actif", a.j_ai_reagi);
+              if (a.j_ai_reagi) vibrer(25);
+            } catch (e) { informer(erreurLisible(e)); } finally { b.disabled = false; }
+          });
+          carte.appendChild(b);
+        }
+        zone.appendChild(carte);
+      });
     }
 
     /* ===================== Navigation entre les vues ===================== */
