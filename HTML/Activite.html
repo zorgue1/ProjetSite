@@ -64,7 +64,11 @@
         </div>
       </details>
 
-      <label id="label-exercices">Exercices</label>
+      <div class="ligne-exercices">
+        <label id="label-exercices">Exercices</label>
+        <!-- Remettre les exercices dans le bon ordre (flèches ↑ ↓) -->
+        <button type="button" class="btn-ordre" id="btn-ordre" hidden>⇅ Changer l’ordre</button>
+      </div>
       <div id="blocs" role="group" aria-labelledby="label-exercices"></div>
 
       <button class="btn secondaire ajout-exo" id="btn-ajout-exo" type="button">+ Ajouter un exercice</button>
@@ -373,6 +377,7 @@
     }
 
     function ouvrirNouvelle() {
+      modeOrdre = false;
       editionId = null;
       majTitres();
       document.getElementById("formulaire").hidden = false;
@@ -411,6 +416,7 @@
       if (!(await peutEditer())) return;
 
       editionId = s.id;
+      modeOrdre = false;
       majTitres();
       document.getElementById("formulaire").hidden = false;
       document.getElementById("btn-nouvelle").hidden = true;
@@ -444,6 +450,7 @@
     }
 
     function fermerFormulaire() {
+      modeOrdre = false;
       editionId = null;
       document.getElementById("formulaire").hidden = true;
       document.getElementById("btn-nouvelle").hidden = false;
@@ -616,6 +623,7 @@
     }
 
     function ajouterBloc(exercice) {
+      modeOrdre = false;
       const echauffement = pourEchauffement;
       if (blocs.some(function (b) { return b.exercice.id === exercice.id && !!b.echauffement === echauffement; })) return;
 
@@ -840,6 +848,109 @@
       return reglages;
     }
 
+    /* ---------- Changer l'ordre des exercices (glisser-déposer) ---------- */
+
+    let modeOrdre = false;   // vrai : les exercices sont repliés et se déplacent en les faisant glisser
+
+    // Déplace l'exercice n° « de » à la place n° « vers », dans sa liste (séance ou échauffement)
+    function deplacerDansListe(echauffement, de, vers) {
+      if (de === vers) return;
+      const liste = blocs.filter(function (b) { return !!b.echauffement === echauffement; });
+      const bouge = liste.splice(de, 1)[0];
+      liste.splice(vers, 0, bouge);
+      // On remet la liste réordonnée aux places qu'elle occupait dans « blocs »
+      let k = 0;
+      blocs = blocs.map(function (b) { return !!b.echauffement === echauffement ? liste[k++] : b; });
+      vibrer(15);
+    }
+
+    // Glisser une ligne au doigt (ou à la souris) ; les autres s'écartent pour lui faire de la place
+    function rendreGlissable(ligne, zone, echauffement) {
+      ligne.addEventListener("pointerdown", function (e) {
+        if (e.button > 0) return;
+        const lignes = Array.prototype.slice.call(zone.querySelectorAll(".bloc-exo.ordre"));
+        const depart = lignes.indexOf(ligne);
+        if (depart === -1 || lignes.length < 2) return;
+        e.preventDefault();
+
+        const rects = lignes.map(function (l) { return l.getBoundingClientRect(); });
+        const pas = lignes.length > 1 ? rects[1].top - rects[0].top : rects[0].height;
+        const y0 = e.clientY, scroll0 = window.scrollY;
+        let arrivee = depart, dernierY = e.clientY, defilement = null;
+
+        ligne.setPointerCapture(e.pointerId);
+        ligne.classList.add("attrape");
+        zone.classList.add("tri-en-cours");
+        vibrer(10);
+
+        function placer() {
+          const dy = dernierY - y0 + (window.scrollY - scroll0);
+          ligne.style.transform = "translateY(" + dy + "px)";
+          // Nouvelle place : selon le milieu de la ligne déplacée
+          const milieu = rects[depart].top + rects[depart].height / 2 + dy - (window.scrollY - scroll0);
+          let n = 0;
+          rects.forEach(function (r, k) {
+            if (k !== depart && r.top + r.height / 2 - (window.scrollY - scroll0) < milieu) n++;
+          });
+          if (n !== arrivee) { arrivee = n; vibrer(5); }
+          lignes.forEach(function (l, k) {
+            if (k === depart) return;
+            let decale = 0;
+            if (arrivee > depart && k > depart && k <= arrivee) decale = -pas;
+            if (arrivee < depart && k >= arrivee && k < depart) decale = pas;
+            l.style.transform = decale ? "translateY(" + decale + "px)" : "";
+          });
+        }
+
+        // Près du haut ou du bas de l'écran, la page défile toute seule
+        function defiler() {
+          const marge = 90;
+          let v = 0;
+          if (dernierY < marge) v = -Math.ceil((marge - dernierY) / 8);
+          else if (dernierY > window.innerHeight - marge - 70) v = Math.ceil((dernierY - (window.innerHeight - marge - 70)) / 8);
+          if (v) { window.scrollBy(0, v); placer(); }
+          defilement = requestAnimationFrame(defiler);
+        }
+        defilement = requestAnimationFrame(defiler);
+
+        function bouger(ev) {
+          dernierY = ev.clientY;
+          placer();
+        }
+        function lacher() {
+          cancelAnimationFrame(defilement);
+          ligne.removeEventListener("pointermove", bouger);
+          ligne.removeEventListener("pointerup", lacher);
+          ligne.removeEventListener("pointercancel", lacher);
+          zone.classList.remove("tri-en-cours");
+          deplacerDansListe(echauffement, depart, arrivee);
+          afficherBlocs();
+        }
+        ligne.addEventListener("pointermove", bouger);
+        ligne.addEventListener("pointerup", lacher);
+        ligne.addEventListener("pointercancel", lacher);
+      });
+
+      // Au clavier : flèches haut / bas sur la ligne sélectionnée
+      ligne.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        const lignes = Array.prototype.slice.call(zone.querySelectorAll(".bloc-exo.ordre"));
+        const de = lignes.indexOf(ligne);
+        const vers = Math.max(0, Math.min(lignes.length - 1, de + (e.key === "ArrowUp" ? -1 : 1)));
+        deplacerDansListe(echauffement, de, vers);
+        afficherBlocs();
+        const nouvelles = zone.querySelectorAll(".bloc-exo.ordre");
+        if (nouvelles[vers]) nouvelles[vers].focus();
+      });
+    }
+
+    document.getElementById("btn-ordre").addEventListener("click", function () {
+      modeOrdre = !modeOrdre;
+      if (modeOrdre) fermerPanneau();
+      afficherBlocs();
+    });
+
     function afficherBlocs() {
       const zone = document.getElementById("blocs");
       const zoneEchauffement = document.getElementById("blocs-echauffement");
@@ -850,8 +961,37 @@
         zone.appendChild(el("p", "mut aucun-exo", "Aucun exercice ajouté pour l’instant."));
       }
 
+      // « Changer l'ordre » : seulement s'il y a au moins 2 exercices dans une même liste
+      const nbSeance = blocs.filter(function (b) { return !b.echauffement; }).length;
+      const nbEchauffement = blocs.length - nbSeance;
+      if (nbSeance < 2 && nbEchauffement < 2) modeOrdre = false;
+      const btnOrdre = document.getElementById("btn-ordre");
+      btnOrdre.hidden = nbSeance < 2 && nbEchauffement < 2;
+      btnOrdre.textContent = modeOrdre ? "✓ Terminé" : "⇅ Changer l’ordre";
+      btnOrdre.setAttribute("aria-pressed", String(modeOrdre));
+      document.getElementById("formulaire").classList.toggle("mode-ordre", modeOrdre);
+
       blocs.forEach(function (bloc, i) {
         const cardio = estCardio(bloc.exercice);
+
+        // Mode « Changer l'ordre » : une ligne compacte qu'on fait glisser
+        if (modeOrdre) {
+          const zoneLigne = bloc.echauffement ? zoneEchauffement : zone;
+          const ligneOrdre = el("div", "bloc-exo ordre" + (cardio ? " cardio" : ""));
+          ligneOrdre.tabIndex = 0;
+          ligneOrdre.setAttribute("aria-label", bloc.exercice.nom + " : fais glisser pour changer sa place (ou flèches haut et bas)");
+          const memes = blocs.filter(function (b) { return !!b.echauffement === !!bloc.echauffement; });
+          const teteOrdre = el("div", "bloc-tete");
+          teteOrdre.appendChild(el("span", "rang-ordre", String(memes.indexOf(bloc) + 1)));
+          teteOrdre.appendChild(creerVignette(bloc.exercice));
+          teteOrdre.appendChild(el("span", "exo-nom-ligne ordre-nom", bloc.exercice.nom));
+          teteOrdre.appendChild(el("span", "poignee", "⠿"));
+          ligneOrdre.appendChild(teteOrdre);
+          rendreGlissable(ligneOrdre, zoneLigne, !!bloc.echauffement);
+          zoneLigne.appendChild(ligneOrdre);
+          return;
+        }
+
         const carte = el("div", "bloc-exo" + (bloc.ouvert ? " ouvert" : "") + (cardio ? " cardio" : ""));
 
         // Ligne repliable : photo, nom, résumé
