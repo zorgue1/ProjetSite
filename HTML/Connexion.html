@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://unzyqfkxgfepvzirnmfd.supabase.co wss://unzyqfkxgfepvzirnmfd.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://unzyqfkxgfepvzirnmfd.supabase.co wss://unzyqfkxgfepvzirnmfd.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="robots" content="noindex">
   <title>SportApp – Connexion</title>
@@ -38,6 +38,7 @@
 
       <label for="email">Adresse e-mail</label>
       <input id="email" type="email" autocomplete="email">
+      <p class="mut aide pris" id="email-etat" hidden></p>
 
       <label for="mdp">Mot de passe (8 caractères, lettres et chiffres)</label>
       <input id="mdp" type="password" autocomplete="current-password">
@@ -82,6 +83,11 @@
         <p class="mut aide">Nécessaire pour calculer tes besoins en calories.</p>
 
         <p class="mut aide info-programme">📅 Tu suis un programme (Push / Pull / Leg, Upper / Lower…) ? Tu pourras le créer ensuite dans Paramètres. Sans programme, chaque séance est libre.</p>
+
+        <label class="case-consentement">
+          <input type="checkbox" id="consentement">
+          <span>J’ai au moins 15 ans, j’accepte la <a href="Confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> et j’accepte que SportApp utilise mes données de santé (poids, taille, alimentation) pour faire fonctionner l’appli.</span>
+        </label>
       </div>
 
       <div class="actions">
@@ -93,8 +99,9 @@
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+  <script src="../JS/supabase-lib.js"></script>
   <script src="../JS/supabase.js"></script>
+  <script src="../JS/email.js"></script>
   <script>
     const message = document.getElementById("message");
     let mode = "connexion";
@@ -136,7 +143,42 @@
       document.getElementById("btn-valider").textContent = inscription ? "Créer mon compte" : "Se connecter";
       document.getElementById("mdp").autocomplete = inscription ? "new-password" : "current-password";
       afficherMessage("", false);
+      controlerEmail(false);
     }
+
+    /* ---------- Adresse e-mail : extension, fautes de frappe, adresses jetables ---------- */
+    // Seulement pour créer un compte (les comptes existants se connectent comme avant).
+    // Renvoie true si l'adresse est acceptée ; sinon affiche l'erreur et, si possible, « Tu voulais dire … ? »
+    function controlerEmail(montrerVide) {
+      const etat = document.getElementById("email-etat");
+      const champ = document.getElementById("email");
+      etat.hidden = true;
+      etat.innerHTML = "";
+      if (mode !== "inscription") return true;
+      if (!champ.value.trim() && !montrerVide) return false;
+      const r = verifierEmail(champ.value);
+      if (!r.erreur) return true;
+      etat.appendChild(document.createTextNode(r.erreur + " "));
+      if (r.suggestion) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lien-suggestion";
+        b.textContent = "Tu voulais dire " + r.suggestion + " ?";
+        b.addEventListener("click", function () {
+          champ.value = r.suggestion;
+          controlerEmail(false);
+          afficherMessage("", false);
+        });
+        etat.appendChild(b);
+      }
+      etat.hidden = false;
+      return false;
+    }
+
+    document.getElementById("email").addEventListener("blur", function () { controlerEmail(false); });
+    document.getElementById("email").addEventListener("input", function () {
+      if (!document.getElementById("email-etat").hidden) controlerEmail(false);   // l'erreur s'efface dès que c'est corrigé
+    });
 
     function identifiants() {
       return {
@@ -161,7 +203,24 @@
       window.location.replace("Accueil.html");
     }
 
+    const AGE_MINIMUM = 15;
+    const VERSION_POLITIQUE = "2026-12-01";
+
+    // Âge en années révolues à partir de « AAAA-MM-JJ » (null si la date manque)
+    function ageDepuis(dateTexte) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateTexte || "")) return null;
+      const n = new Date(dateTexte + "T12:00:00");
+      const a = new Date();
+      let age = a.getFullYear() - n.getFullYear();
+      if (a.getMonth() < n.getMonth() || (a.getMonth() === n.getMonth() && a.getDate() < n.getDate())) age--;
+      return age;
+    }
+
     async function creerCompte() {
+      if (!controlerEmail(true)) {
+        document.getElementById("email").focus();
+        return afficherMessage("Vérifie ton adresse e-mail avant de créer le compte.", true);
+      }
       const prenom = document.getElementById("prenom").value.trim();
       if (!prenom) {
         document.getElementById("prenom").focus();
@@ -169,6 +228,27 @@
       }
       if (!sexe) {
         return afficherMessage("Indique ton sexe pour créer le compte (il sert au calcul des calories).", true);
+      }
+
+      // Âge minimum : 15 ans (en dessous, il faudrait l'accord d'un parent — RGPD)
+      const naissance = document.getElementById("naissance").value;
+      const age = ageDepuis(naissance);
+      if (age === null) {
+        document.getElementById("naissance").focus();
+        return afficherMessage("Indique ta date de naissance pour créer le compte.", true);
+      }
+      if (age < AGE_MINIMUM) {
+        return afficherMessage("SportApp est réservée aux personnes de " + AGE_MINIMUM + " ans et plus.", true);
+      }
+      if (age > 110) {
+        document.getElementById("naissance").focus();
+        return afficherMessage("Vérifie ta date de naissance.", true);
+      }
+
+      // Consentement explicite (données de santé : poids, taille, alimentation)
+      if (!document.getElementById("consentement").checked) {
+        document.getElementById("consentement").focus();
+        return afficherMessage("Coche la case pour accepter la politique de confidentialité.", true);
       }
 
       const erreurMdp = erreurMotDePasse(document.getElementById("mdp").value);
@@ -192,16 +272,22 @@
             pseudo: pseudo,
             prenom: prenom,
             nom: document.getElementById("nom").value.trim(),
-            naissance: document.getElementById("naissance").value,
+            naissance: naissance,
             poids: document.getElementById("poids").value.replace(",", "."),
             taille: document.getElementById("taille").value,
-            sexe: sexe
+            sexe: sexe,
+            // Preuve du consentement (date et version de la politique acceptée)
+            consentement: new Date().toISOString(),
+            politique: VERSION_POLITIQUE
           }
         }
       }));
       if (error) {
+        if (/adresse e-mail refusée|email_refuse/i.test(error.message)) {
+          return afficherMessage("Cette adresse e-mail n'est pas acceptée : vérifie-la ou utilise une autre adresse.", true);
+        }
         return afficherMessage(/database error/i.test(error.message)
-          ? "Ce pseudo vient d'être pris, choisis-en un autre."
+          ? "Ce pseudo vient d'être pris (ou l'adresse e-mail est refusée) : vérifie-les."
           : "Création impossible : " + error.message, true);
       }
 

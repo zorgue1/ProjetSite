@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://unzyqfkxgfepvzirnmfd.supabase.co wss://unzyqfkxgfepvzirnmfd.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://unzyqfkxgfepvzirnmfd.supabase.co wss://unzyqfkxgfepvzirnmfd.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>SportApp – Paramètres</title>
@@ -181,6 +181,7 @@
         <p class="mut">Chaque page a son petit guide qui montre où toucher. Tu peux aussi le relancer à tout moment avec le bouton « ? » en haut de l’écran.</p>
         <button class="btn" id="btn-tutoriel" type="button">Revoir tous les guides</button>
         <button class="btn secondaire" id="btn-installer" type="button">📲 Installer l’appli sur mon téléphone</button>
+        <a class="btn secondaire" href="Confidentialite.html">🔒 Confidentialité et données personnelles</a>
       </div>
     </details>
 
@@ -211,9 +212,9 @@
         <button class="btn" id="btn-mdp" type="button">Changer le mot de passe</button>
       </details>
 
-      <details class="mdp mes-donnees">
+      <details class="mdp mes-donnees" id="donnees">
         <summary>Mes données</summary>
-        <p class="mut">Télécharge une copie de tout ce que tu as enregistré dans SportApp.</p>
+        <p class="mut">Télécharge une copie de tout ce que tu as enregistré dans SportApp. Comment tes données sont utilisées : <a href="Confidentialite.html">politique de confidentialité</a>.</p>
         <div class="actions">
           <button class="btn secondaire" id="btn-export-csv" type="button">📄 Mes séances (CSV)</button>
           <button class="btn secondaire" id="btn-export-json" type="button">📦 Tout (JSON)</button>
@@ -232,7 +233,7 @@
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+  <script src="../JS/supabase-lib.js"></script>
   <script src="../JS/supabase.js"></script>
   <script src="../JS/donnees.js"></script>
   <script src="../JS/tutoriel.js"></script>
@@ -724,6 +725,12 @@
         informer("Erreur de chargement : " + e.message);
       }
       initialiserNotifications().catch(function () {});
+      // Arrivée depuis « Refuser » (consentement) : on ouvre directement « Mes données »
+      if (location.hash === "#donnees") {
+        document.getElementById("r-compte").open = true;
+        document.getElementById("donnees").open = true;
+        document.getElementById("donnees").scrollIntoView({ block: "start" });
+      }
     })();
   </script>
 </body>

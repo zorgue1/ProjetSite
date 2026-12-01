@@ -5,7 +5,6 @@
 const CACHE = "sportapp-v3";
 // Versions figées (elles ne changent jamais) : à mettre à jour avec celles des pages HTML
 const BIBLIOTHEQUES = [
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/",
   "https://cdn.jsdelivr.net/npm/barcode-detector@3.2.4/",
   "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.7/"
 ];

@@ -221,7 +221,41 @@ async function exigerConnexion() {
     window.location.replace("Connexion.html");
     return null;
   }
+  await verifierConsentement(data.session.user);
   return data.session.user;
+}
+
+/* ---------- Consentement RGPD (données de santé) ---------- */
+// Les nouveaux comptes cochent la case à l'inscription. Les comptes créés avant
+// l'accepteront à leur prochaine ouverture ; la date est gardée dans le compte comme preuve.
+const VERSION_POLITIQUE = "2026-12-01";
+
+async function verifierConsentement(user) {
+  const meta = (user && user.user_metadata) || {};
+  if (meta.consentement) return;
+  if (/Parametres\.html$/.test(location.pathname)) return;   // pour pouvoir exporter ou supprimer son compte
+  while (true) {
+    const choix = await fenetre(
+      "🔒 Tes données, tes choix. SportApp a une politique de confidentialité. Comme ton poids, ta taille " +
+      "et ton alimentation sont des données de santé, nous avons besoin de ton accord pour continuer à les utiliser. " +
+      "Rien ne change pour toi : elles ne servent qu'à faire fonctionner l'appli, jamais à de la pub.",
+      [
+        { texte: "Lire la politique", valeur: "lire", classe: "secondaire" },
+        { texte: "Refuser", valeur: "refuser", classe: "secondaire" },
+        { texte: "J'accepte", valeur: "ok" }
+      ]);
+    if (choix === "lire") { window.location.href = "Confidentialite.html"; return new Promise(function () {}); }
+    if (choix === "refuser") {
+      await informer("Sans ton accord, l'appli ne peut pas garder tes données. Tu peux les télécharger puis supprimer ton compte dans Paramètres → Mes données.");
+      window.location.href = "Parametres.html#donnees";
+      return new Promise(function () {});
+    }
+    if (choix === "ok") {
+      const { error } = await client.auth.updateUser({ data: { consentement: new Date().toISOString(), politique: VERSION_POLITIQUE } });
+      if (!error) return;
+      await informer("Enregistrement impossible pour le moment, réessaie.");
+    }
+  }
 }
 
 async function deconnexion() {
