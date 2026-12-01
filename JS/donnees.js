@@ -253,6 +253,7 @@ async function chargerProfil() {
     notif_heure: (data && data.notif_heure) || "18:00",
     notif_amis: !(data && data.notif_amis === false),
     notif_reactions: !(data && data.notif_reactions === false),
+    notif_abonnes: !(data && data.notif_abonnes === false),
     photo_url: (data && data.photo_url) || "",
     photo_chemin: (data && data.photo_chemin) || ""
   };
@@ -1018,6 +1019,95 @@ async function chargerProfilPublic(id) {
 async function suivre(id) {
   const { error } = await client.from("abonnements").insert({ suivi: id });
   if (error) throw error;
+}
+
+/* ---------- Nouveaux abonnés : un petit pop-up « Camille te suit » ---------- */
+// Les abonnés déjà vus sont gardés sur l'appareil ; à l'ouverture de l'accueil ou du profil,
+// ceux qui ne l'étaient pas encore sont présentés, avec « Suivre en retour ».
+
+function cleAbonnesVus(userId) { return "sportapp:abonnes-vus:" + userId; }
+
+async function verifierNouveauxAbonnes() {
+  if (document.querySelector(".dialogue-fond, .visite")) return;   // pas par-dessus une autre fenêtre
+  let liens;
+  try { liens = await chargerAbonnements(); } catch (e) { return; }
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) return;
+  let vus;
+  try { vus = JSON.parse(localStorage.getItem(cleAbonnesVus(user.id)) || "[]"); } catch (e) { vus = []; }
+  const abonnes = liens.filter(function (l) { return l.me_suit; });
+  const nouveaux = abonnes.filter(function (l) { return vus.indexOf(l.id) === -1; });
+  function marquerVus() {
+    try { localStorage.setItem(cleAbonnesVus(user.id), JSON.stringify(abonnes.map(function (l) { return l.id; }))); } catch (e) {}
+  }
+  if (!nouveaux.length) { marquerVus(); return; }
+
+  const nom = function (l) { return l.prenom || (l.pseudo ? "@" + l.pseudo : "Quelqu’un"); };
+  const fond = el("div", "dialogue-fond");
+  const boite = el("div", "dialogue nouveaux-abonnes");
+  boite.setAttribute("role", "dialog");
+  boite.setAttribute("aria-modal", "true");
+  boite.setAttribute("aria-labelledby", "titre-nouveaux-abonnes");
+  boite.appendChild(el("div", "nouveaux-emoji", "👋"));
+  const titre = el("h2", "", nouveaux.length === 1
+    ? nom(nouveaux[0]) + " te suit !"
+    : nouveaux.length + " nouvelles personnes te suivent !");
+  titre.id = "titre-nouveaux-abonnes";
+  boite.appendChild(titre);
+  boite.appendChild(el("p", "mut", "Suis-les en retour pour voir leurs séances dans ton fil et vous comparer au défi du mois."));
+
+  const liste = el("div", "nouveaux-liste");
+  nouveaux.slice(0, 6).forEach(function (l) {
+    const ligne = el("div", "nouveau-abonne");
+    const profil = el("a", "nouveau-profil");
+    profil.href = "Profil.html#u=" + l.id;
+    profil.appendChild(creerAvatar(l, "mini"));
+    const textes = el("span", "nouveau-textes");
+    textes.appendChild(el("strong", "", nom(l)));
+    if (l.pseudo) textes.appendChild(el("span", "mut", "@" + l.pseudo));
+    profil.appendChild(textes);
+    profil.addEventListener("click", function () { marquerVus(); fermer(); });
+    ligne.appendChild(profil);
+
+    const bouton = el("button", "btn petit" + (l.je_suis ? " secondaire" : ""), l.je_suis ? "✓ Suivi" : "Suivre en retour");
+    bouton.type = "button";
+    bouton.disabled = !!l.je_suis;
+    bouton.addEventListener("click", async function () {
+      bouton.disabled = true;
+      try {
+        await suivre(l.id);
+        bouton.textContent = "✓ Suivi";
+        bouton.classList.add("secondaire");
+        vibrer(20);
+      } catch (e) {
+        bouton.disabled = false;
+        informer("Impossible de suivre pour le moment : " + e.message);
+      }
+    });
+    ligne.appendChild(bouton);
+    liste.appendChild(ligne);
+  });
+  if (nouveaux.length > 6) liste.appendChild(el("p", "mut petit", "… et " + (nouveaux.length - 6) + " autres dans Profil → Abonnés."));
+  boite.appendChild(liste);
+
+  const ok = el("button", "btn", "OK");
+  ok.type = "button";
+  boite.appendChild(ok);
+  fond.appendChild(boite);
+
+  function fermer() {
+    document.removeEventListener("keydown", clavier);
+    fond.remove();
+    document.body.classList.remove("sans-defilement");
+  }
+  function clavier(e) { if (e.key === "Escape") { marquerVus(); fermer(); } }
+  ok.addEventListener("click", function () { marquerVus(); fermer(); });
+  fond.addEventListener("click", function (e) { if (e.target === fond) { marquerVus(); fermer(); } });
+  document.addEventListener("keydown", clavier);
+  document.body.appendChild(fond);
+  document.body.classList.add("sans-defilement");
+  vibrer([30, 40, 30]);
+  ok.focus();
 }
 
 async function nePlusSuivre(id) {

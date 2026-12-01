@@ -152,6 +152,15 @@
           </span>
         </label>
 
+        <label class="interrupteur">
+          <input type="checkbox" id="notif-abonnes">
+          <span class="interrupteur-piste" aria-hidden="true"></span>
+          <span class="interrupteur-texte">
+            <strong>Nouveaux abonnés 👋</strong>
+            <span class="mut petit">Quand quelqu’un se met à te suivre.</span>
+          </span>
+        </label>
+
         <div class="actions">
           <button class="btn secondaire" id="btn-notif-test" type="button">M’envoyer un test</button>
           <button class="btn secondaire" id="btn-notif-off" type="button">Désactiver sur cet appareil</button>
@@ -478,6 +487,7 @@
       document.getElementById("notif-rappel").checked = !!p.notif_rappel;
       document.getElementById("notif-amis").checked = p.notif_amis !== false;
       document.getElementById("notif-reactions").checked = p.notif_reactions !== false;
+      document.getElementById("notif-abonnes").checked = p.notif_abonnes !== false;
       document.getElementById("zone-heure").hidden = !p.notif_rappel;
       construireHeures(p.notif_heure);
       afficherReglagesNotif(!!(await abonnementActuel()));
@@ -526,7 +536,7 @@
     });
 
     // Chaque réglage est enregistré dès qu'on le touche
-    [["notif-rappel", "notif_rappel"], ["notif-amis", "notif_amis"], ["notif-reactions", "notif_reactions"]].forEach(function (r) {
+    [["notif-rappel", "notif_rappel"], ["notif-amis", "notif_amis"], ["notif-reactions", "notif_reactions"], ["notif-abonnes", "notif_abonnes"]].forEach(function (r) {
       document.getElementById(r[0]).addEventListener("change", async function () {
         const champs = {};
         champs[r[1]] = this.checked;

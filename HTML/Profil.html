@@ -926,6 +926,8 @@
       afficherFil($("fil-apercu"), 5);
       chargerLeDefiMois();
       await afficherClassement();
+      // Nouveaux abonnés depuis la dernière fois
+      if (!location.hash) setTimeout(verifierNouveauxAbonnes, 900);
     })();
   </script>
 </body>
