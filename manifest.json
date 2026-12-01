@@ -6,6 +6,7 @@
   "start_url": "HTML/Accueil.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#090d13",
   "theme_color": "#090d13",
   "icons": [

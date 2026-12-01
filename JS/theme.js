@@ -31,3 +31,19 @@
 
   appliquer(lire());
 })();
+
+// Pas de zoom à deux doigts (Safari sur iPhone ignore « user-scalable=no ») ;
+// le double-tap est bloqué en CSS (touch-action: manipulation, Commun.css)
+["gesturestart", "gesturechange", "gestureend"].forEach(function (nom) {
+  document.addEventListener(nom, function (e) { e.preventDefault(); }, { passive: false });
+});
+
+// Écran « Tourne ton téléphone » (affiché seulement à l'horizontale sur téléphone, voir Commun.css)
+document.addEventListener("DOMContentLoaded", function () {
+  if (document.querySelector(".tourner-telephone")) return;
+  const d = document.createElement("div");
+  d.className = "tourner-telephone";
+  d.setAttribute("aria-hidden", "true");
+  d.innerHTML = "<div><span>📱</span><strong>Tourne ton téléphone</strong><p>SportApp s’utilise à la verticale.</p></div>";
+  document.body.appendChild(d);
+});

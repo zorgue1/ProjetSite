@@ -1940,3 +1940,76 @@ body.avec-chrono .ajout-rapide {
 @media (prefers-reduced-motion: reduce) {
   .invite-notif-cloche { animation: none; }
 }
+
+/* ---------- Comme une vraie appli : pas de zoom, pas de sélection, verticale ---------- */
+html {
+  touch-action: manipulation;          /* pas de zoom au double-tap */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-user-select: none;           /* pas de sélection de texte en touchant longtemps */
+  user-select: none;
+  -webkit-touch-callout: none;         /* pas de menu « Copier / Enregistrer l'image » */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* … sauf là où on écrit, et dans les notes qu'on peut vouloir copier */
+input,
+textarea,
+select,
+[contenteditable],
+.notes-seance,
+.selectionnable {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Téléphone tourné à l'horizontale : on demande de le remettre droit
+   (l'appli installée sur Android reste verticale toute seule, grâce au manifeste) */
+.tourner-telephone {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .tourner-telephone {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--texte);
+    background: var(--fond);
+  }
+
+  .tourner-telephone span {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 48px;
+    animation: tourner 1.6s ease-in-out infinite;
+  }
+
+  .tourner-telephone strong {
+    display: block;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: 26px;
+    text-transform: uppercase;
+  }
+
+  body {
+    overflow: hidden;
+  }
+}
+
+@keyframes tourner {
+  0%, 30% { transform: rotate(-90deg); }
+  60%, 100% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tourner-telephone span { animation: none; }
+}
