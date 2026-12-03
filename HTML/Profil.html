@@ -432,6 +432,7 @@
           p.gain > 0 ? "+" + nb(p.gain) + " kg · " + dateFr(p.meilleur.date) : dateFr(p.meilleur.date)));
         zone.appendChild(carte);
       });
+      ajouterFlechesDefilement(zone);
     }
 
     /* ===================== Panneau qui monte du bas ===================== */
@@ -487,7 +488,7 @@
 
     /* ===================== Détail d'une séance (la mienne ou celle d'un ami) ===================== */
 
-    function texteSerie(s) {
+    function texteSerieDetail(s) {
       if (s.duree_s || s.distance_km) {
         const parts = [];
         if (s.duree_s) parts.push(texteDuree(s.duree_s));
@@ -495,6 +496,7 @@
         return parts.join(" · ");
       }
       if (s.charge === null || s.charge === undefined || Number(s.charge) === 0) return s.repetitions + " rép.";
+      if (estPoidsDuCorps(s)) return s.repetitions + " rép. · lesté " + nb(s.charge) + " kg";
       return s.repetitions + " × " + nb(s.charge) + " kg";
     }
 
@@ -543,7 +545,7 @@
           if (g.echauffement) tete.appendChild(el("span", "badge-echauffement", "Échauffement"));
           bloc.appendChild(tete);
           const puces = el("div", "detail-series");
-          g.series.forEach(function (s) { puces.appendChild(el("span", "detail-serie", texteSerie(s))); });
+          g.series.forEach(function (s) { puces.appendChild(el("span", "detail-serie", texteSerieDetail(s))); });
           bloc.appendChild(puces);
           corps.appendChild(bloc);
         });

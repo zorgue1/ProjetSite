@@ -193,7 +193,7 @@
     function texteSerieSaisie(bloc, s) {
       return estCardio(bloc.exercice)
         ? texteCardio(valeursCardio(s))
-        : texteSerie({ repetitions: parseInt(s.rep, 10) || 0, charge: nombre(s.charge) });
+        : texteSerie({ repetitions: parseInt(s.rep, 10) || 0, charge: nombre(s.charge) }, estPoidsDuCorps(bloc.exercice));
     }
 
     function dateCourte(texte) {
@@ -793,7 +793,14 @@
         }
       } else {
         if (serie.rep === "" && avant) serie.rep = String(avant.repetitions);
-        if (serie.charge === "" && avant && avant.charge > 0) serie.charge = String(avant.charge);
+        // Poids du corps : le lest n'est repris que si « Lesté » est coché
+        const pdc = estPoidsDuCorps(bloc.exercice);
+        if (pdc && !serie.leste) serie.charge = "";
+        else if (serie.charge === "" && avant && avant.charge > 0) serie.charge = String(avant.charge);
+        if (pdc && serie.leste && !(nombre(serie.charge) > 0)) {
+          informer("Indique le poids du lest en kg, ou décoche « Lesté ».");
+          return;
+        }
         if (!(parseInt(serie.rep, 10) > 0)) {
           informer("Indique le nombre de répétitions de la série.");
           return;
@@ -810,7 +817,7 @@
 
       // Muscu : la série suivante est préparée avec les mêmes valeurs, et le chrono de repos démarre
       if (!cardio && bloc.series[bloc.series.length - 1] === serie) {
-        bloc.series.push({ rep: serie.rep, charge: serie.charge, auto: true });
+        bloc.series.push({ rep: serie.rep, charge: serie.charge, leste: serie.leste, auto: true });
       }
       afficherBlocs();
       if (!cardio && !bloc.echauffement && editionId === null && window.chronoSportApp) window.chronoSportApp.demarrer();   // chrono.js
@@ -832,6 +839,39 @@
     // Les réglages d'une série : Reps / kg (muscu) ou durée, distance… (cardio)
     function reglagesSerie(bloc, serie, avant, quandChange) {
       const reglages = el("div", "serie-reglages" + (estCardio(bloc.exercice) ? " cardio" : ""));
+
+      // Poids du corps (pompes, tractions, dips…) : les répétitions, et un lest seulement si on en met un
+      if (estPoidsDuCorps(bloc.exercice)) {
+        reglages.classList.add("poids-du-corps");
+        if (serie.leste === undefined) serie.leste = nombre(serie.charge) > 0;
+        reglages.appendChild(stepper("Reps", serie, "rep", 1, "numeric", avant ? avant.repetitions : "", quandChange));
+
+        const lest = stepper("Lest (kg)", serie, "charge", 2.5, "decimal", avant && avant.charge > 0 ? avant.charge : "", quandChange);
+        lest.classList.add("stepper-lest");
+        const bascule = el("button", "bascule-lest", "");
+        bascule.type = "button";
+        function majLest() {
+          bascule.setAttribute("aria-pressed", String(!!serie.leste));
+          bascule.textContent = serie.leste ? "🏋️ Lesté ✓" : "🏋️ Lesté ?";
+          lest.hidden = !serie.leste;
+        }
+        bascule.addEventListener("click", function () {
+          serie.leste = !serie.leste;
+          serie.auto = false;
+          if (!serie.leste) serie.charge = "";
+          majLest();
+          quandChange();
+          if (serie.leste) {
+            const champ = lest.querySelector("input");
+            if (champ) champ.focus();
+          }
+        });
+        majLest();
+        reglages.appendChild(bascule);
+        reglages.appendChild(lest);
+        return reglages;
+      }
+
       if (!estCardio(bloc.exercice)) {
         reglages.appendChild(stepper("Reps", serie, "rep", 1, "numeric", avant ? avant.repetitions : "", quandChange));
         reglages.appendChild(stepper("kg", serie, "charge", 2.5, "decimal", avant && avant.charge > 0 ? avant.charge : "", quandChange));
@@ -1076,7 +1116,7 @@
             const haut = el("div", "serie-haut");
             haut.appendChild(el("strong", "", cardio && bloc.series.length === 1 ? "Aujourd’hui" : nom + " " + (j + 1)));
             // (En cardio, « Dernière fois » est déjà rappelé au-dessus)
-            if (avant && !cardio) haut.appendChild(el("span", "serie-avant", "Dernière fois : " + texteSerie(avant)));
+            if (avant && !cardio) haut.appendChild(el("span", "serie-avant", "Dernière fois : " + texteSerie(avant, estPoidsDuCorps(bloc.exercice))));
             const supprimer = el("button", "btn-mini", "✕");
             supprimer.type = "button";
             supprimer.setAttribute("aria-label", "Supprimer : " + nom.toLowerCase() + " " + (j + 1));

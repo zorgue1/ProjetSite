@@ -1227,6 +1227,7 @@ button.tuile-b:active {
   gap: 10px;
   margin: 0 -18px;
   padding: 2px 18px 8px;
+  scroll-padding-inline: 18px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;

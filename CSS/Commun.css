@@ -2060,6 +2060,7 @@ select,
   scroll-snap-type: x mandatory;
   margin: 0 -18px;
   padding: 2px 18px 10px;
+  scroll-padding-inline: 18px;
   scrollbar-width: none;
 }
 
@@ -2159,4 +2160,59 @@ select,
   font-size: 22px;
   font-weight: 800;
   text-transform: uppercase;
+}
+
+/* Rangées qui défilent sur le côté : flèches ‹ › sur ordinateur (au doigt sur téléphone) */
+.defile-cadre {
+  position: relative;
+}
+
+.defile-fleche {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0 0 3px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  box-shadow: var(--ombre);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.defile-fleche:hover {
+  border-color: var(--accent);
+}
+
+.defile-fleche:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.defile-fleche.gauche {
+  left: -8px;
+}
+
+.defile-fleche.droite {
+  right: -8px;
+}
+
+.defile-fleche[hidden] {
+  display: none;
+}
+
+/* Écran tactile : on fait glisser au doigt, pas besoin de flèches */
+@media (hover: none) and (pointer: coarse) {
+  .defile-fleche {
+    display: none;
+  }
 }

@@ -1109,3 +1109,40 @@ body.sans-defilement {
   line-height: 1;
   color: var(--gris);
 }
+
+/* ---------- Poids du corps : répétitions, lest en option ---------- */
+.serie-reglages.poids-du-corps .stepper-lest {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.serie-reglages.poids-du-corps .stepper-lest[hidden] {
+  display: none;
+}
+
+/* Sans lest : les répétitions prennent toute la largeur */
+.serie-reglages.poids-du-corps:has(.stepper-lest[hidden]) > .stepper:first-child {
+  grid-column: 1 / -1;
+}
+
+.bascule-lest {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 0;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gris);
+  background: var(--carte-douce);
+  border: 1px dashed var(--bordure);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.bascule-lest[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--carte);
+  border: 1px solid var(--accent);
+}

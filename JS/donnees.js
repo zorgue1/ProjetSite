@@ -756,11 +756,28 @@ async function chargerInfosExercice(exerciceId) {
 
 /* ---------- Affichage des exercices (partagé par plusieurs pages) ---------- */
 
-function texteSerie(s) {
+// poidsDuCorps : exercice au poids du corps (la charge est alors le lest éventuel)
+function texteSerie(s, poidsDuCorps) {
   if (s.duree_s > 0) return texteCardio(s);
+  if (poidsDuCorps) {
+    return s.charge > 0
+      ? s.repetitions + " reps · lesté " + String(s.charge).replace(".", ",") + " kg"
+      : s.repetitions + " reps";
+  }
   return s.charge > 0
     ? s.repetitions + " × " + String(s.charge).replace(".", ",") + " kg"
     : s.repetitions + " reps";
+}
+
+/* ---------- Poids du corps : pompes, tractions, dips… (répétitions, lest en option) ---------- */
+
+const MOTS_POIDS_DU_CORPS = /pompe|push.?up|traction|pull.?up|chin.?up|\bdips?\b|muscle.?up|crunch|releve|sit.?up|gainage|planche|mountain|burpee|abdo|hollow|superman|pistol|squat saute|fente sautee|fentes sautees|jumping|hyperextension|extension lombaire|pont fessier|nordic|handstand|poirier|l.?sit|australian/;
+const MOTS_AVEC_MATERIEL = /machine|poulie|assist|haltere|kettlebell|cable|smith|guidee|presse|elastique|disque|barre au front/;
+
+function estPoidsDuCorps(ex) {
+  if (!ex || estCardio(ex)) return false;
+  const n = normaliser(ex.nom || ex.exercice || "");
+  return MOTS_POIDS_DU_CORPS.test(n) && !MOTS_AVEC_MATERIEL.test(n);
 }
 
 /* ---------- Cardio : durée, distance, vitesse… au lieu de reps × kg ---------- */
@@ -887,7 +904,7 @@ function creerLigneExercice(ex) {
   ex.series.forEach(function (s) {
     const puce = document.createElement("span");
     puce.className = "puce";
-    puce.textContent = texteSerie(s);
+    puce.textContent = texteSerie(s, estPoidsDuCorps(ex));
     puces.appendChild(puce);
   });
   detail.appendChild(puces);
@@ -1138,6 +1155,37 @@ async function afficherSuggestionsAmis(bloc, zone, options) {
   zone.appendChild(inviter);
 
   bloc.hidden = false;
+  ajouterFlechesDefilement(zone);
+}
+
+// Rangée qui défile sur le côté : au doigt sur téléphone, avec des flèches ‹ › sur ordinateur.
+// Chaque flèche n'apparaît que s'il reste quelque chose à voir de son côté.
+function ajouterFlechesDefilement(zone) {
+  let cadre = zone.parentNode;
+  if (!cadre.classList.contains("defile-cadre")) {
+    cadre = el("div", "defile-cadre");
+    zone.parentNode.insertBefore(cadre, zone);
+    cadre.appendChild(zone);
+    [["gauche", "‹", "Précédents", -1], ["droite", "›", "Suivants", 1]].forEach(function (f) {
+      const b = el("button", "defile-fleche " + f[0], f[1]);
+      b.type = "button";
+      b.setAttribute("aria-label", f[2]);
+      b.addEventListener("click", function () {
+        zone.scrollBy({ left: f[3] * Math.max(160, zone.clientWidth * 0.8), behavior: "smooth" });
+      });
+      cadre.appendChild(b);
+    });
+    zone.addEventListener("scroll", function () { majFleches(cadre, zone); }, { passive: true });
+    window.addEventListener("resize", function () { majFleches(cadre, zone); });
+  }
+  majFleches(cadre, zone);
+  setTimeout(function () { majFleches(cadre, zone); }, 400);   // après le chargement des images et polices
+}
+
+function majFleches(cadre, zone) {
+  const fin = zone.scrollWidth - zone.clientWidth;
+  cadre.querySelector(".defile-fleche.gauche").hidden = zone.scrollLeft <= 8;
+  cadre.querySelector(".defile-fleche.droite").hidden = zone.scrollLeft >= fin - 8;
 }
 
 // Partage le lien de l'appli (menu de partage du téléphone, sinon copie)
