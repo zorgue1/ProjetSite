@@ -1146,3 +1146,53 @@ body.sans-defilement {
   background: var(--carte);
   border: 1px solid var(--accent);
 }
+
+/* ---------- Recopier la dernière séance du même type ---------- */
+.recopier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--texte);
+  background: var(--carte);
+  border: 1px dashed var(--accent);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.recopier[hidden] {
+  display: none;
+}
+
+.recopier:hover {
+  background: var(--carte-douce);
+}
+
+.recopier:active {
+  transform: scale(0.98);
+}
+
+.recopier-icone {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--texte-bouton);
+  background: var(--degrade);
+  border-radius: 50%;
+}
+
+.recopier-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}

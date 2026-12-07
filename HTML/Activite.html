@@ -49,6 +49,9 @@
         <option value="Cardio">
       </datalist>
 
+      <!-- Reprendre la dernière séance du même type : mêmes exercices et séries, il ne reste qu’à valider -->
+      <button class="recopier" id="recopier" type="button" hidden></button>
+
       <!-- Échauffement : facultatif, replié ; il ne compte ni dans les records, ni dans l'XP, ni dans le tonnage -->
       <details class="echauffement" id="echauffement">
         <summary>
@@ -367,7 +370,78 @@
         champ.focus();
       });
       zone.appendChild(autre);
+      majRecopier();
     }
+
+    /* ---------- Recopier la dernière séance du même type ---------- */
+
+    // La dernière séance enregistrée avec ce type (Push, Leg…), sinon null
+    function derniereSeanceDuType(type) {
+      const t = normaliser(type || "");
+      if (!t) return null;
+      return seances.find(function (s) { return normaliser(s.type || "") === t; }) || null;
+    }
+
+    function majRecopier() {
+      const bouton = document.getElementById("recopier");
+      const s = editionId === null ? derniereSeanceDuType(document.getElementById("type").value) : null;
+      bouton.hidden = !s;
+      if (!s) return;
+      bouton.innerHTML = "";
+      bouton.appendChild(el("span", "recopier-icone", "↺"));
+      const texte = el("span", "recopier-texte");
+      texte.appendChild(el("strong", "", "Recopier ta dernière séance " + s.type));
+      texte.appendChild(el("span", "mut petit", dateCourte(s.date) + " · mêmes exercices et séries, il ne reste qu’à valider"));
+      bouton.appendChild(texte);
+      bouton.dataset.seance = s.id;
+    }
+
+    document.getElementById("recopier").addEventListener("click", async function () {
+      const bouton = this;
+      const s = seances.find(function (x) { return String(x.id) === bouton.dataset.seance; });
+      if (!s) return;
+      if (blocs.length && !(await demander("Remplacer les exercices déjà ajoutés par ceux de ta séance " + s.type + " du " + dateCourte(s.date) + " ?", { ok: "Remplacer" }))) return;
+      bouton.disabled = true;
+      let exos;
+      try {
+        exos = grouperSeries(await chargerSeries([s.id]))[s.id] || [];
+      } catch (e) {
+        bouton.disabled = false;
+        return informer("Impossible de charger cette séance : " + e.message);
+      }
+      bouton.disabled = false;
+      if (!exos.length) return informer("Cette séance n’a pas d’exercice à recopier.");
+
+      // Mêmes exercices et mêmes séries, pas encore validées : chacune se valide d'un appui (✓)
+      blocs = exos.map(function (ex, i) {
+        const biblio = exercices.find(function (e) { return e.id === ex.exercice_id; }) ||
+          { id: ex.exercice_id, nom: ex.nom, image_url: ex.image_url, muscle: ex.muscle || "", groupe: "" };
+        return {
+          exercice: biblio,
+          series: ex.series.map(function (x) {
+            if (estCardio(biblio) || x.duree_s > 0) return Object.assign(champsDepuisCardio(x), { auto: true });
+            return { rep: String(x.repetitions), charge: x.charge > 0 ? String(x.charge) : "", leste: x.charge > 0 ? true : undefined, auto: true };
+          }),
+          indice: null,
+          record: null,
+          ouvert: false,
+          echauffement: !!ex.echauffement
+        };
+      });
+      // Le premier exercice de la séance (hors échauffement) s'ouvre
+      const premier = blocs.find(function (b) { return !b.echauffement; }) || blocs[0];
+      if (premier) premier.ouvert = true;
+      if (!document.getElementById("echauffement-note").value && s.echauffement_note) {
+        document.getElementById("echauffement-note").value = s.echauffement_note;
+      }
+      majEchauffement(true);
+      afficherBlocs();
+      afficherResultats();
+      sauverBrouillon();
+      blocs.forEach(function (b) { chargerIndice(b); });
+      confirmer("Séance " + s.type + " recopiée : valide chaque série ✓");
+      vibrer(20);
+    });
 
     /* ---------- Formulaire : nouvelle séance, modification, fermeture ---------- */
 
@@ -826,7 +900,15 @@
     // Résumé affiché quand l'exercice est replié
     function resumeBloc(bloc) {
       const valides = seriesValides(bloc);
-      if (valides.length === 0) return estCardio(bloc.exercice) ? "Rien de saisi" : "Aucune série saisie";
+      if (valides.length === 0) {
+        // Séance recopiée : les séries sont prêtes, il reste à les valider
+        const aValider = bloc.series.filter(function (s) { return s.auto && !s.faite; });
+        if (aValider.length && (estCardio(bloc.exercice) ? dureeEnSecondes(aValider[0].duree) > 0 : parseInt(aValider[0].rep, 10) > 0)) {
+          return (estCardio(bloc.exercice) ? "À refaire : " : aValider.length + " série" + (aValider.length > 1 ? "s" : "") + " à valider · ") +
+            texteSerieSaisie(bloc, aValider[0]);
+        }
+        return estCardio(bloc.exercice) ? "Rien de saisi" : "Aucune série saisie";
+      }
       if (estCardio(bloc.exercice)) {
         return valides.map(function (s) { return texteSerieSaisie(bloc, s); }).join(" + ");
       }
@@ -1075,7 +1157,7 @@
             const indice = el("div", "indice");
             indice.appendChild(el("span", null,
               "Dernière fois (" + dateCourte(bloc.indice.date) + ") : " +
-              bloc.indice.series.map(texteSerie).join(" · ")));
+              bloc.indice.series.map(function (s) { return texteSerie(s, estPoidsDuCorps(bloc.exercice)); }).join(" · ")));
             const reprendre = el("button", "btn-suppr", "Reprendre");
             reprendre.type = "button";
             reprendre.addEventListener("click", function () {
