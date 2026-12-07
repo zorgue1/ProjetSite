@@ -2216,3 +2216,36 @@ select,
     display: none;
   }
 }
+
+/* Petit choix de langue FR | EN (connexion, accueil public, confidentialité) */
+.bascule-langue {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  box-shadow: var(--ombre);
+}
+
+.bascule-langue button {
+  margin: 0;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gris);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.bascule-langue button[aria-pressed="true"] {
+  color: var(--texte-bouton);
+  background: var(--degrade);
+}

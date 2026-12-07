@@ -10,6 +10,8 @@
   <meta name="theme-color" content="#090d13">
   <link rel="apple-touch-icon" href="../Image/icon-180.png">
   <script src="../JS/theme.js"></script>
+  <script src="../JS/traductions-en.js"></script>
+  <script src="../JS/langue.js"></script>
   <link rel="stylesheet" href="../CSS/Couleur.css">
   <link rel="stylesheet" href="../CSS/Commun.css">
   <link rel="stylesheet" href="../CSS/Accueil.css">
@@ -56,7 +58,7 @@
           <button type="button" id="mois-suiv" aria-label="Mois suivant">›</button>
         </div>
         <div class="mois-entete">
-          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          <span data-en="M">L</span><span data-en="T">M</span><span data-en="W">M</span><span data-en="T">J</span><span data-en="F">V</span><span data-en="S">S</span><span data-en="S">D</span>
         </div>
         <div class="mois-grille" id="mois-grille"></div>
       </details>
@@ -177,7 +179,7 @@
   <script src="../JS/installer.js"></script>
   <script>
     const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-    const LETTRES = ["L", "M", "M", "J", "V", "S", "D"];
+    const LETTRES = window.LANGUE === "en" ? ["M", "T", "W", "T", "F", "S", "S"] : ["L", "M", "M", "J", "V", "S", "D"];
 
     let programme = PROGRAMME_DEFAUT;
 

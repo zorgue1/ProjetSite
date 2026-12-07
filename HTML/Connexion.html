@@ -10,12 +10,15 @@
   <meta name="theme-color" content="#090d13">
   <link rel="apple-touch-icon" href="../Image/icon-180.png">
   <script src="../JS/theme.js"></script>
+  <script src="../JS/traductions-en.js"></script>
+  <script src="../JS/langue.js"></script>
   <script src="../JS/oeil.js"></script>
   <link rel="stylesheet" href="../CSS/Couleur.css">
   <link rel="stylesheet" href="../CSS/Commun.css">
   <link rel="stylesheet" href="../CSS/Connexion.css">
 </head>
 <body>
+  <nav class="bascule-langue" translate="no" aria-label="Langue / Language"><button type="button" data-langue="fr">FR</button><button type="button" data-langue="en">EN</button></nav>
   <main>
 
     <div class="logo">
@@ -52,7 +55,7 @@
             <input id="prenom" type="text" autocomplete="given-name">
           </div>
           <div>
-            <label for="nom">Nom</label>
+            <label for="nom" data-en="Last name">Nom</label>
             <input id="nom" type="text" autocomplete="family-name">
           </div>
         </div>

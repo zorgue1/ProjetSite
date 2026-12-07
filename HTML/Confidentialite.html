@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#090d13">
   <link rel="icon" href="../Image/icon-192.png">
   <script src="../JS/theme.js"></script>
+  <script src="../JS/traductions-en.js"></script>
+  <script src="../JS/langue.js"></script>
   <link rel="stylesheet" href="../CSS/Couleur.css">
   <link rel="stylesheet" href="../CSS/Commun.css">
   <style>
@@ -25,8 +27,10 @@
   </style>
 </head>
 <body>
-  <main class="legal">
-    <a class="retour" href="../index.html" id="retour">‹ Retour</a>
+  <nav class="bascule-langue" translate="no" aria-label="Langue / Language"><button type="button" data-langue="fr">FR</button><button type="button" data-langue="en">EN</button></nav>
+  <!-- Version française (la version anglaise est plus bas ; une seule des deux s'affiche) -->
+  <main class="legal" id="politique-fr" lang="fr" translate="no">
+    <a class="retour" href="../index.html">‹ Retour</a>
     <h1>Confidentialité</h1>
     <p class="mut">Comment SportApp utilise tes données personnelles · mise à jour le 1er décembre 2026</p>
 
@@ -116,12 +120,112 @@
       <p>Connexion chiffrée (HTTPS), mots de passe chiffrés, chaque compte ne peut lire que ses propres données (règles de sécurité de la base), adresses e-mail jetables refusées.</p>
     </section>
   </main>
+
+  <!-- English version -->
+  <main class="legal" id="politique-en" lang="en" translate="no" hidden>
+    <a class="retour" href="../index.html">‹ Back</a>
+    <h1>Privacy</h1>
+    <p class="mut">How SportApp uses your personal data · updated on 1 December 2026</p>
+
+    <section class="card">
+      <h2>In short</h2>
+      <ul>
+        <li>Your data is used <strong>only</strong> to run the app: never sold, no ads, no analytics or tracking tools.</li>
+        <li>You can <strong>download</strong> all your data and <strong>delete your account</strong> at any time, from Settings → My data.</li>
+        <li>Other users only see what you choose to share.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>1. Who is responsible?</h2>
+      <p>SportApp is a personal, non-commercial project published by Léo Bartoli.
+        For any question about your data: <a href="mailto:sportappsupports@gmail.com">sportappsupports@gmail.com</a>.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. What data, and why?</h2>
+      <table>
+        <tr><th>Data</th><th>What it’s used for</th></tr>
+        <tr><td>Email address, password (encrypted, unreadable even to us)</td><td>Creating your account and logging in</td></tr>
+        <tr><td>First name, last name, username, profile photo (optional)</td><td>Identifying you in the app and letting your friends find you</td></tr>
+        <tr><td>Date of birth, sex, height, weight</td><td>Calculating your calorie needs and tracking your weight; checking you are at least 15</td></tr>
+        <tr><td>Workouts, sets, records, exercises, exercise photos</td><td>Your training log, records, progress, XP and badges</td></tr>
+        <tr><td>Meals, foods, water</td><td>Your nutrition tracking</td></tr>
+        <tr><td>Follows (who you follow), 💪 cheers</td><td>Social features: activity feed, challenges, ranking, profile suggestions</td></tr>
+        <tr><td>Technical notification address (if you turn them on)</td><td>Sending you the notifications you asked for</td></tr>
+      </table>
+      <p><strong>Health data:</strong> your weight, height and diet are considered health data. We only use them with your <strong>explicit consent</strong>, given by ticking the box when creating your account (GDPR article 9). For everything else, the legal basis is providing the service you request by creating an account.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Who can see your data?</h2>
+      <ul>
+        <li><strong>Only you</strong> by default: each account is isolated in the database.</li>
+        <li><strong>Other users</strong> see your first name, username, photo, level and badges. Your workouts and records are only visible if you turned it on (Profile → Share my PRs / Show my workouts).</li>
+        <li><strong>Our technical providers</strong>, only to run the app:
+          <ul>
+            <li><strong>Supabase</strong>: database, accounts and photos (servers in the European Union, in Paris);</li>
+            <li><strong>GitHub Pages</strong> (GitHub, Inc., United States): hosts the app’s pages and sees visitors’ IP addresses, like any host;</li>
+            <li><strong>Apple, Google or Mozilla</strong>: deliver notifications if you turn them on;</li>
+            <li><strong>Open Food Facts</strong> and <strong>jsDelivr</strong>: only when you scan a barcode (the scanned code is sent to find the food).</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Transfers outside the European Union rely on the safeguards provided by the GDPR (standard contractual clauses, EU–US Data Privacy Framework).</p>
+    </section>
+
+    <section class="card">
+      <h2>4. How long?</h2>
+      <ul>
+        <li>As long as your account exists.</li>
+        <li>When you delete your account, all your data is erased immediately and permanently.</li>
+        <li>An account with no login for <strong>3 years</strong> is deleted, after a warning email.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Your rights</h2>
+      <p>At any time, you can:</p>
+      <ul>
+        <li><strong>access</strong> your data and <strong>take it with you</strong>: Settings → My data → CSV or JSON export;</li>
+        <li><strong>correct it</strong>: from your profile and settings;</li>
+        <li><strong>erase it</strong>: Settings → My data → Delete my account;</li>
+        <li><strong>withdraw your consent</strong> for health data: this means deleting your account, as the app can’t work without it;</li>
+        <li><strong>object</strong> or ask for a <strong>restriction</strong>: write to the contact address above, answer within one month.</li>
+      </ul>
+      <p>If you believe your rights aren’t respected, you can file a complaint with the <strong>CNIL</strong>, the French data protection authority (cnil.fr).</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Minimum age</h2>
+      <p>SportApp is for people aged <strong>15 and over</strong>. In France, under 15, a parent’s consent is required for this kind of service, so sign-up is refused.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. Cookies and on-device storage</h2>
+      <p>SportApp uses <strong>no advertising or audience-measurement cookies</strong>. The app only keeps on your phone what it needs to work: your login, your preferences (theme, guides already seen…) and an offline copy of the pages. This strictly necessary storage doesn’t require consent.</p>
+      <p>Fonts and libraries are hosted with the app: your IP address isn’t sent to Google.</p>
+    </section>
+
+    <section class="card">
+      <h2>8. Security</h2>
+      <p>Encrypted connection (HTTPS), encrypted passwords, each account can only read its own data (database security rules), disposable email addresses refused.</p>
+    </section>
+    <p class="mut">The French version of this policy is the reference version.</p>
+  </main>
   <script>
+    // Une seule version affichée : celle de la langue de l'appli
+    if (window.LANGUE === "en") {
+      document.getElementById("politique-fr").hidden = true;
+      document.getElementById("politique-en").hidden = false;
+    }
     // Retour à la page précédente de l'appli si on vient de l'appli
     if (document.referrer && new URL(document.referrer).origin === location.origin) {
-      document.getElementById("retour").addEventListener("click", function (e) {
-        e.preventDefault();
-        history.back();
+      document.querySelectorAll(".retour").forEach(function (lien) {
+        lien.addEventListener("click", function (e) {
+          e.preventDefault();
+          history.back();
+        });
       });
     }
   </script>

@@ -28,7 +28,7 @@ function dateFr(texte) {
 
 // Nombre arrondi à 1 décimale, avec une virgule : 82,5
 function nb(v) {
-  return String(Math.round(Number(v) * 10) / 10).replace(".", ",");
+  return String(Math.round(Number(v) * 10) / 10).replace(".", window.LANGUE === "en" ? "." : ",");
 }
 
 // Rend un texte sans danger avant de l'insérer dans du HTML écrit à la main (ex. : un graphique SVG)
@@ -805,7 +805,7 @@ const CHAMPS_CARDIO = {
   calories:    { libelle: "Calories", pas: 10, mode: "numeric" }
 };
 
-function nbFr(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
+function nbFr(v) { return String(Math.round(v * 10) / 10).replace(".", window.LANGUE === "en" ? "." : ","); }
 
 // « 24 min 57 s », « 25 min », « 1 h 05 »
 function texteDuree(s) {
@@ -1472,6 +1472,14 @@ async function sauverPartageActivite(partage) {
 // « à l'instant », « il y a 5 min », « il y a 3 h », « hier », « il y a 4 j », sinon la date
 function depuis(quand) {
   const s = (Date.now() - new Date(quand).getTime()) / 1000;
+  if (window.LANGUE === "en") {
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    if (s < 2 * 86400) return "yesterday";
+    if (s < 7 * 86400) return Math.floor(s / 86400) + " d ago";
+    return dateFr(versTexte(new Date(quand)));
+  }
   if (s < 60) return "à l’instant";
   if (s < 3600) return "il y a " + Math.floor(s / 60) + " min";
   if (s < 86400) return "il y a " + Math.floor(s / 3600) + " h";
