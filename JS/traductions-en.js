@@ -1395,6 +1395,13 @@ Object.assign(window.TRADUCTIONS_EN, {
   "Choisis un muscle ci-dessus pour afficher ses exercices.": "Pick a muscle above to show its exercises.",
   "niv.": "lvl",
   "Niv.": "Lvl",
+  "· séance faite ✓": "· workout done ✓",
+  "· jour de repos": "· rest day",
+  "REPOS": "REST",
+  "Bien joué ! Prochaine séance :": "Well done! Next workout:",
+  "Bien joué ! Récupère bien 💪": "Well done! Recover well 💪",
+  "Récupère bien 😴 Prochaine séance :": "Recover well 😴 Next workout:",
+  "Faire quand même une séance": "Work out anyway:",
   "sur 1 répétition": "for 1 rep",
   "t soulevées": "t lifted"
 });

@@ -68,6 +68,7 @@
     <section class="hero charge" id="hero">
       <small id="date-jour"></small>
       <h1 id="seance-jour"></h1>
+      <p class="hero-suite" id="hero-suite" hidden></p>
 
       <a class="btn cta" id="cta-seance" href="Activite.html">Commencer la séance</a>
 
@@ -506,30 +507,60 @@
       const maintenant = new Date();
       const indexJour = (maintenant.getDay() + 6) % 7; // lundi = 0
       const seance = prochaineSeance(programme, seances);
+      // Séance déjà faite aujourd'hui (la liste est triée de la plus récente à la plus ancienne)
+      const faiteAujourdhui = seances.find(function (s) { return s.date === aujourdhui(); }) || null;
+      // Jour de repos : le programme a des séances et le jour de la semaine est marqué « Repos »
+      const reposDuJour = !!seance && Array.isArray(programme) && estRepos(programme[indexJour]);
+      const enCours = await seanceEnCours();
+
+      // Ce qu'affiche la carte : la séance faite aujourd'hui, le repos, ou la prochaine séance
+      let affichee = seance, etat = "a-faire";
+      if (enCours) etat = "en-cours";
+      else if (faiteAujourdhui) { etat = "faite"; affichee = faiteAujourdhui.type; }
+      else if (reposDuJour) { etat = "repos"; affichee = "Repos"; }
+
       document.getElementById("date-jour").textContent =
         JOURS[indexJour] + " " +
         maintenant.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) +
-        (seance ? (datesFaites.has(aujourdhui()) ? " · prochaine séance" : " · ta séance") : "");
+        (etat === "faite" ? " · séance faite ✓" : etat === "repos" ? " · jour de repos" : (seance ? " · ta séance" : ""));
       const titre = document.getElementById("seance-jour");
-      const nomSeance = seance || "Libre";
+      const nomSeance = affichee || "Libre";
       titre.textContent = nomSeance.toUpperCase();
       // Les noms longs s'affichent un peu plus petits pour tenir dans la carte
       titre.className = nomSeance.length > 14 ? "tres-long" : (nomSeance.length > 7 ? "long" : "");
-      document.getElementById("hero").className = "hero " + (seance ? classeSeance(seance) : "repos");
+      document.getElementById("hero").className = "hero " + (affichee ? classeSeance(affichee) : "repos");
 
-      await afficherRecap(seance, seances);
+      // Petite ligne sous le titre : la suite du programme
+      const suite = document.getElementById("hero-suite");
+      suite.hidden = true;
+      if (etat === "faite" && seance) {
+        suite.textContent = "Bien joué ! Prochaine séance : " + seance;
+        suite.hidden = false;
+      } else if (etat === "faite") {
+        suite.textContent = "Bien joué ! Récupère bien 💪";
+        suite.hidden = false;
+      } else if (etat === "repos") {
+        suite.textContent = "Récupère bien 😴 Prochaine séance : " + seance;
+        suite.hidden = false;
+      }
+
+      // Le récap de la séance précédente n'a de sens que pour une séance à faire
+      await afficherRecap(etat === "a-faire" || etat === "en-cours" ? seance : null, seances);
 
       // Le bouton s'adapte : séance en cours, déjà faite, jour de repos ou séance prévue
       const cta = document.getElementById("cta-seance");
-      cta.classList.remove("faite");
+      cta.classList.remove("faite", "discret");
       cta.href = "Activite.html#nouvelle";
-      if (await seanceEnCours()) {
+      if (etat === "en-cours") {
         cta.textContent = "Reprendre ma séance en cours";
         cta.href = "Activite.html";
-      } else if (datesFaites.has(aujourdhui())) {
+      } else if (etat === "faite") {
         cta.textContent = "✓ Séance faite · voir le détail";
         cta.href = "Activite.html";
         cta.classList.add("faite");
+      } else if (etat === "repos") {
+        cta.textContent = "Faire quand même une séance " + seance;
+        cta.classList.add("discret");
       } else if (!seance) {
         cta.textContent = "Faire une séance libre";
       } else {
