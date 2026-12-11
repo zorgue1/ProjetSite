@@ -1,7 +1,7 @@
 // Chrono de repos, commun à toute l'appli
 // - lancé tout seul après chaque série validée (page Séances), ou depuis le bouton ＋ sur n'importe quelle page ;
 // - l'heure de fin est gardée sur l'appareil : il continue si tu changes de page ;
-// - anneau qui se vide, compte à rebours 3-2-1 avec bips, puis alarme forte et vibration à la fin.
+// - anneau qui se vide, compte à rebours 3-2-1 avec tics doux, puis marimba et vibration à la fin.
 (function () {
   const CLE = "sportapp:chrono";            // { fin: heure de fin (ms), total: durée (s) }
   const CLE_DUREE = "sportapp:repos";       // durée habituelle (s)
@@ -47,34 +47,33 @@
   }
   document.addEventListener("pointerdown", preparerSon, { passive: true });
 
-  function note(frequence, debut, duree, volume, forme) {
+  // Note qui s'éteint doucement (cloche, marimba)
+  function frappe(frequence, debut, duree, volume) {
     if (!son) return;
     const t = son.currentTime + debut;
     const o = son.createOscillator();
     const g = son.createGain();
-    o.type = forme || "sine";
+    o.type = "sine";
     o.frequency.value = frequence;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(volume, t + 0.01);
-    g.gain.setValueAtTime(volume, t + duree - 0.05);
+    g.gain.exponentialRampToValueAtTime(volume, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
     o.connect(g).connect(sortieSon);
     o.start(t);
     o.stop(t + duree + 0.02);
   }
 
-  // Petit « tic » pour 3, 2, 1
+  // Petit « tic » doux pour 3, 2, 1
   function tic(dernier) {
-    note(dernier ? 988 : 784, 0, 0.12, 0.6, "triangle");
+    frappe(dernier ? 880 : 660, 0, 0.18, 0.35);
   }
 
-  // Alarme de fin : trois doubles bips forts, puis une note longue
+  // Fin du repos : marimba, 4 notes qui montent
   function alarme() {
-    [0, 0.4, 0.8].forEach(function (d) {
-      note(1047, d, 0.15, 1, "square");
-      note(1319, d + 0.17, 0.15, 1, "square");
+    [523, 659, 784, 1046].forEach(function (f, i) {
+      frappe(f, i * 0.12, 0.45, 0.5);
+      frappe(f * 4, i * 0.12, 0.06, 0.12);
     });
-    note(1568, 1.25, 0.7, 1, "square");
   }
 
   /* ---------- Affichage ---------- */
