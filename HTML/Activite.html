@@ -148,6 +148,7 @@
     let moiId = null;            // identifiant de l'utilisateur connecté
     let editionId = null;        // séance en cours de modification (null = nouvelle séance)
     let debutSeance = null;      // heure de début de la séance (pour le récap)
+    let typePropose = null;      // type proposé d'office, tant que tu ne l'as pas choisi toi-même
     let xpAvant = null;          // XP avant la séance (pour afficher l'XP gagnée)
 
     // Petites données gardées sur l'appareil, pour que la page marche aussi sans réseau
@@ -305,6 +306,7 @@
       document.getElementById("type").value = b.type || "";
       document.getElementById("notes").value = b.notes || "";
       document.getElementById("echauffement-note").value = b.echauffement || "";
+      typePropose = null;
       debutSeance = b.debut || Date.now();
       prendreXPAvant();
 
@@ -356,6 +358,7 @@
         bouton.setAttribute("aria-pressed", normaliser(t) === actuel ? "true" : "false");
         bouton.addEventListener("click", function () {
           champ.value = t;
+          typePropose = null;
           afficherChipsType();
           sauverBrouillon();
         });
@@ -368,6 +371,7 @@
       autre.setAttribute("aria-pressed", actuel !== "" && !connu ? "true" : "false");
       autre.addEventListener("click", function () {
         champ.value = "";
+        typePropose = null;
         afficherChipsType();
         champ.focus();
       });
@@ -468,13 +472,27 @@
       prendreXPAvant();
 
       // La suite logique du programme est proposée d'office (tu peux la changer) ; sans programme : séance libre
-      document.getElementById("type").value = prochaineSeance(programme, seances) || "";
+      typePropose = prochaineSeance(programme, seances) || "";
+      document.getElementById("type").value = typePropose;
 
       fermerPanneau();
       afficherChipsType();
       afficherBlocs();
       afficherResultats();
       document.getElementById("formulaire").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Depuis l'accueil, le formulaire s'ouvre avant l'arrivée de l'historique : une fois les séances
+    // chargées, on corrige le type proposé (s'il n'a pas été touché) et on affiche « Recopier ta dernière séance »
+    function majApresChargement() {
+      if (document.getElementById("formulaire").hidden || editionId !== null) return;
+      if (typePropose !== null && !formulaireRempli()) {
+        typePropose = prochaineSeance(programme, seances) || "";
+        document.getElementById("type").value = typePropose;
+        afficherChipsType();
+      } else {
+        majRecopier();
+      }
     }
 
     // Peut-on ouvrir une modification sans écraser une séance en cours de saisie ?
@@ -1310,6 +1328,7 @@
     async function afficherHistorique(recharger) {
       if (recharger !== false) {
         seances = await chargerSeances();
+        majApresChargement();
         afficherBilan();
         afficherFiltres();
       }
@@ -1638,7 +1657,10 @@
     ["date", "type", "notes"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", sauverBrouillon);
     });
-    document.getElementById("type").addEventListener("input", afficherChipsType);
+    document.getElementById("type").addEventListener("input", function () {
+      typePropose = null;
+      afficherChipsType();
+    });
 
     document.getElementById("btn-ajouter").addEventListener("click", async function () {
       const bouton = this;
